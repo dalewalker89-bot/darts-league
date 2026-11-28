@@ -9,12 +9,22 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="theme-color" content="#0e1015"/>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
 <link rel="apple-touch-icon" href="icons/icon-180.png"/>
+<link rel="apple-touch-startup-image" href="icons/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <script src="config.js"></script>
 <script src="js/gas-bridge.js"></script>
 <script src="js/pwa.js" defer></script>
@@ -156,12 +166,68 @@ html, body {
   width: 22px; height: 2px; background: var(--gold); border-radius: 0 0 2px 2px;
 }
 
+
+/* ── Visual polish (Nov 2026) ───────────────────────────────────── */
+.hdr-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.hdr-crest { width: 30px; height: 30px; flex-shrink: 0; display: block; }
+.hdr-title { white-space: nowrap; }
+@media (max-width: 420px) {
+  .hdr { gap: 8px; }
+  .hdr-right { gap: 11px; }
+  .switch-btn-label { display: none; }
+  .week-badge { font-size: 11.5px; padding: 3px 7px; }
+  .hdr-title { font-size: 10.5px; }
+}
+@media (max-width: 370px) { .hdr-crest { display: none; } }
+
+/* Tab transitions: a short fade plus a small rise, instead of a bare fade. */
+.screen.active { transition: opacity 90ms ease-out, transform 170ms ease-out; transform: none; }
+.screen.active.screen-out { opacity: 0; transform: translateY(3px); }
+.screen.active.screen-in  { opacity: 0; transform: translateY(9px); transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .screen.active, .screen.active.screen-out, .screen.active.screen-in { transform: none; transition: none; }
+}
+
+/* Tab bar: pill behind the active icon. */
+.navbtn { -webkit-user-select: none; user-select: none; touch-action: manipulation; padding-top: 7px; }
+.navbtn .navicon { display: flex; align-items: center; justify-content: center; width: 46px; height: 28px; margin: 0 auto 2px; border-radius: 999px; transition: background .2s, transform .15s; }
+.navbtn.active .navicon { background: rgba(240,180,41,0.15); }
+.navbtn:active .navicon { transform: scale(.9); }
+.navbtn.active::before { display: none; }
+
+/* Home: form row in the hero + games list in the match card. */
+.hero-form { display: flex; align-items: center; gap: 9px; margin-top: 13px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); position: relative; }
+.hf-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; }
+.hf-dots { display: inline-flex; gap: 4px; }
+.hf-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; }
+.hf-dot.w { background: rgba(47,191,113,0.2); color: var(--green); }
+.hf-dot.l { background: rgba(239,68,68,0.2); color: var(--red); }
+.hf-streak { margin-left: auto; font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; font-weight: 800; letter-spacing: .4px; padding: 2px 8px; border-radius: 6px; }
+.hf-streak.w { background: rgba(47,191,113,0.14); color: var(--green); }
+.hf-streak.l { background: rgba(239,68,68,0.14); color: var(--red); }
+.hm-games { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.hm-game { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.035); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+.hm-n { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); min-width: 40px; }
+.hm-opp { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-opp b { font-weight: 700; }
+.hm-res { font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; }
+.hm-res.w { color: var(--green); } .hm-res.l { color: var(--red); } .hm-res.p { color: var(--muted); }
+.hm-mark { border-style: dashed; }
+
+/* League table: position movement + a header that stays in view. */
+.pos-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+.mv { font-size: 9px; font-weight: 800; letter-spacing: .2px; line-height: 1; }
+.mv.up { color: var(--green); } .mv.down { color: var(--red); } .mv.same { color: var(--muted); opacity: .6; } .mv.new { color: var(--blue); }
+.tbl-wrap { overflow-x: visible; }
+.tbl-wrap.scroll { overflow-x: auto; }
+table.ltbl.sticky-head th { position: sticky; top: var(--hdr-h, 52px); background: var(--card); z-index: 5; box-shadow: 0 1px 0 var(--border); }
+.tbl-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+
 /* Cards */
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
 .card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); margin-bottom: 10px; }
 
 /* Table (mobile) */
-.tbl-wrap { overflow-x: auto; }
 table.ltbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 table.ltbl th { text-align: center; color: var(--muted); font-size: 10px; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 table.ltbl td { text-align: center; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
@@ -458,7 +524,7 @@ table.ltbl td.name { text-align: left; font-weight: 700; cursor: pointer; }
 <body>
 
 <div class="hdr">
-  <div class="hdr-title">MURRAYFIELD WANDERERS<span>DARTS LEAGUE</span></div>
+  <div class="hdr-brand"><svg class="hdr-crest" viewBox="0 0 200 190" aria-hidden="true"><defs><clipPath id="hdrCrestClip"><circle cx="100" cy="95" r="92"/></clipPath></defs><g clip-path="url(#hdrCrestClip)"><ellipse cx="100" cy="95" rx="96" ry="96" fill="#050608"/><ellipse cx="100" cy="95" rx="92" ry="92" fill="#1c2d7a"/><line x1="-10" y1="0" x2="210" y2="190" stroke="#f5f6fa" stroke-width="26"/><line x1="210" y1="0" x2="-10" y2="190" stroke="#f5f6fa" stroke-width="26"/><rect x="64" y="54" width="72" height="80" rx="6" fill="#0b0d12" stroke="#f5f6fa" stroke-width="3"/><polygon points="72,128 72,96 80,96 80,88 88,88 88,96 96,96 96,78 104,78 104,96 112,96 112,88 120,88 120,96 128,96 128,128" fill="#e0264f"/><polygon points="80,88 80,80 88,84" fill="#f0b429"/><polygon points="96,78 96,68 106,72.5" fill="#f0b429"/><polygon points="112,88 112,80 120,84" fill="#f0b429"/><rect x="94" y="112" width="12" height="16" fill="#0b0d12"/><circle cx="124" cy="118" r="13" fill="#e0264f" stroke="#0b0d12" stroke-width="2"/><circle cx="124" cy="118" r="8.5" fill="#f5f6fa"/><circle cx="124" cy="118" r="4" fill="#e0264f"/></g></svg><div class="hdr-title">MURRAYFIELD WANDERERS<span>DARTS LEAGUE</span></div></div>
   <div class="hdr-right">
     <div class="week-badge" id="weekBadge">Week –</div>
     <button class="switch-btn" id="navCalendar" onclick="switchView('calendar')" title="Calendar">
@@ -548,6 +614,7 @@ table.ltbl td.name { text-align: left; font-weight: 700; cursor: pointer; }
         <div class="hero-mini-box"><div class="v" id="homeHeroAvg">–</div><div class="l">Avg</div></div>
       </div>
     </div>
+    <div class="hero-form" id="homeHeroForm" style="display:none"></div>
   </div>
 
   <div class="card announce-card" id="homeAnnounceCard" style="display:none">
@@ -588,6 +655,7 @@ table.ltbl td.name { text-align: left; font-weight: 700; cursor: pointer; }
         <div class="s" id="homeMatchSub"></div>
       </div>
     </div>
+    <div class="hm-games" id="homeMatchGames"></div>
     <div class="home-match-badges" id="homeMatchBadges"></div>
   </div>
 </div>
@@ -741,6 +809,10 @@ function playIdentityIntro() {
   void wrap.offsetWidth; // force reflow so the animation restarts on repeat visits
   wrap.classList.add('id-intro-play');
 }
+
+function syncHdrH() { const h = document.querySelector('.hdr'); if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
+window.addEventListener('resize', syncHdrH);
+window.addEventListener('load', function() { syncHdrH(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHdrH); });
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
 function lsSet(k,v) { try { localStorage.setItem(k,v); } catch(e) {} }
@@ -920,7 +992,8 @@ function renderHomeSnapshot() {
   const statsEl = document.getElementById('homeHeroStats');
   const topEl   = document.getElementById('homeHeroTop');
   const p = league.find(function(x) { return x.name === me; });
-  if (!p || !p.played) { statsEl.style.display = 'none'; topEl.classList.remove('has-stats'); return; }
+  const formEl = document.getElementById('homeHeroForm');
+  if (!p || !p.played) { statsEl.style.display = 'none'; topEl.classList.remove('has-stats'); if (formEl) formEl.style.display = 'none'; return; }
   const sorted = [...league].sort(function(a, b) { return b.pts - a.pts || b.diff - a.diff || b.lf - a.lf; });
   const pos = sorted.findIndex(function(x) { return x.name === me; }) + 1;
   document.getElementById('homeHeroPos').textContent = pos > 0 ? ordinal(pos) : '\u2013';
@@ -930,6 +1003,16 @@ function renderHomeSnapshot() {
   document.getElementById('homeHeroAvg').textContent = p.avg > 0 ? p.avg.toFixed(1) : '\u2013';
   statsEl.style.display = 'grid';
   topEl.classList.add('has-stats');
+  if (formEl) {
+    const games = currentSeasonName ? _formFor(me, currentSeasonName) : [];
+    if (games.length) {
+      const dots = games.slice(-5).map(function(r) { return '<span class="hf-dot ' + r + '">' + (r === 'w' ? 'W' : 'L') + '</span>'; }).join('');
+      const st = _streakFor(games);
+      formEl.innerHTML = '<span class="hf-lbl">Form</span><span class="hf-dots">' + dots + '</span>' +
+        (st && st.count >= 2 ? '<span class="hf-streak ' + st.result + '">' + (st.result === 'w' ? 'W' : 'L') + st.count + ' streak</span>' : '');
+      formEl.style.display = 'flex';
+    } else { formEl.style.display = 'none'; }
+  }
 }
 // Compact "what's next" banner -- replaces the old 7-day week strip.
 // With league night fixed on the same weekday every week, most of that
@@ -985,6 +1068,8 @@ function renderNextMatch() {
   const subEl = document.getElementById('homeMatchSub');
   const badgesEl = document.getElementById('homeMatchBadges');
   if (!card) return;
+  const gamesEl = document.getElementById('homeMatchGames');
+  if (gamesEl) gamesEl.innerHTML = '';
   if (myArchived) { card.style.display = 'none'; return; }
   if (!showCurrentFixtures || weekTotal === 0) {
     card.style.display = 'block';
@@ -1009,9 +1094,32 @@ function renderNextMatch() {
     badgesEl.innerHTML = '';
     return;
   }
-  const board = myGamesThisWeek[0].board;
-  titleEl.textContent = 'Board ' + board;
-  subEl.textContent = myGamesThisWeek.length + ' game' + (myGamesThisWeek.length === 1 ? '' : 's') + ' this week' + (currentSeasonName ? ' \u00b7 ' + currentSeasonName : '');
+  const nextGame = myGamesThisWeek.find(function(f) { return !f.done; });
+  const board = (nextGame || myGamesThisWeek[0]).board;
+  if (nextGame) {
+    const opp = nextGame.p1 === me ? nextGame.p2 : nextGame.p1;
+    titleEl.textContent = 'Up next: vs ' + opp;
+    subEl.textContent = 'Board ' + nextGame.board + (nextGame.marker ? ' · Marker: ' + nextGame.marker : '');
+  } else {
+    titleEl.textContent = 'All your games are done';
+    subEl.textContent = 'Week ' + currentSeasonWeek + ' complete' + (currentSeasonName ? ' · ' + currentSeasonName : '');
+  }
+  if (gamesEl) {
+    const rows = myGamesThisWeek.map(function(f, i) {
+      const isP1 = f.p1 === me;
+      const opp = isP1 ? f.p2 : f.p1;
+      let res = '<span class="hm-res p">Pending</span>';
+      if (f.done) {
+        const mine = isP1 ? f.s1 : f.s2, theirs = isP1 ? f.s2 : f.s1;
+        res = '<span class="hm-res ' + (mine > theirs ? 'w' : 'l') + '">' + mine + '–' + theirs + (mine > theirs ? ' W' : ' L') + '</span>';
+      }
+      return '<div class="hm-game"><span class="hm-n">Game ' + (i + 1) + '</span><span class="hm-opp">vs <b>' + esc(opp) + '</b></span>' + res + '</div>';
+    });
+    fixtures.filter(function(f) { return f.week === currentWeek && f.marker === me && f.p1 !== me && f.p2 !== me; }).forEach(function(f) {
+      rows.push('<div class="hm-game hm-mark"><span class="hm-n">Marking</span><span class="hm-opp"><b>' + esc(f.p1) + '</b> vs <b>' + esc(f.p2) + '</b></span><span class="hm-res p">Board ' + esc(String(f.board)) + '</span></div>');
+    });
+    gamesEl.innerHTML = rows.join('');
+  }
   const badges = ['<span class="home-match-badge mb-board">Board ' + board + '</span>'];
   if (myStatus === '6-6:30' || myStatus === '7-7:30') {
     badges.push('<span class="home-match-badge mb-arrive">Arrive ' + esc(attendanceLabel(myStatus)) + '</span>');
@@ -1218,7 +1326,18 @@ function renderTable() {
   const seasonForForm = viewingLive ? currentSeasonName : selectedSeason;
   const sorted = [...source].sort((a,b) => b.pts - a.pts || b.diff - a.diff || b.lf - a.lf);
 
-  const medalFor = (pos) => pos===1?'<span class="pos-medal m1">1</span>':pos===2?'<span class="pos-medal m2">2</span>':pos===3?'<span class="pos-medal m3">3</span>':pos;
+  const prev = viewingLive ? _prevRankInfo(sorted) : null;
+  const medalFor0 = (pos) => pos===1?'<span class="pos-medal m1">1</span>':pos===2?'<span class="pos-medal m2">2</span>':pos===3?'<span class="pos-medal m3">3</span>':pos;
+  const medalFor = (pos, name) => {
+    if (!prev) return medalFor0(pos);
+    const pr = prev.rank[name];
+    let mv = '';
+    if (pr === undefined) mv = '<span class="mv new">NEW</span>';
+    else if (pr > pos) mv = '<span class="mv up">↑' + (pr - pos) + '</span>';
+    else if (pr < pos) mv = '<span class="mv down">↓' + (pos - pr) + '</span>';
+    else mv = '<span class="mv same">–</span>';
+    return '<span class="pos-cell">' + medalFor0(pos) + mv + '</span>';
+  };
   const nameCellFor = (p) => viewingLive
     ? '<td class="name" onclick="goProfile(\''+p.name.replace(/'/g,"\\'")+'\')">'+esc(p.name)+getFlag(p.name)+'</td>'
     : '<td class="name">'+esc(p.name)+getFlag(p.name)+'</td>';
@@ -1229,7 +1348,7 @@ function renderTable() {
     if (!sorted.length) html += '<tr><td colspan="11" style="padding:20px;text-align:center;color:var(--muted)">No results recorded.</td></tr>';
     sorted.forEach((p, i) => {
       const cls = p.name === me ? 'self-row' : '';
-      html += '<tr class="'+cls+'"><td>'+medalFor(i+1)+'</td>'+nameCellFor(p)+'<td>'+p.played+'</td><td>'+p.won+'-'+p.lost+'</td>' +
+      html += '<tr class="'+cls+'"><td>'+medalFor(i+1, p.name)+'</td>'+nameCellFor(p)+'<td>'+p.played+'</td><td>'+p.won+'-'+p.lost+'</td>' +
         '<td><span class="pts-pill">'+p.pts+'</span></td><td>'+(p.diff>0?'+':'')+p.diff+'</td><td>'+(p.avg>0?p.avg.toFixed(1):'-')+'</td>' +
         '<td>'+(p.highAvg>0?p.highAvg.toFixed(1):'-')+'</td><td>'+p.s180+'</td><td>'+(p.highCheckout||'-')+'</td><td>'+(p.quickestLeg||'-')+'</td></tr>';
     });
@@ -1247,17 +1366,50 @@ function renderTable() {
       const streakHtml = streak
         ? '<span class="tbl-streak '+streak.result+'">'+(streak.result==='w'?'W':'L')+streak.count+'</span>'
         : '<span style="color:var(--muted)">\u2013</span>';
-      html += '<tr class="'+cls+'"><td>'+medalFor(i+1)+'</td>'+nameCellFor(p)+'<td><span class="pts-pill">'+p.pts+'</span></td><td>'+dotsHtml+'</td><td>'+streakHtml+'</td></tr>';
+      html += '<tr class="'+cls+'"><td>'+medalFor(i+1, p.name)+'</td>'+nameCellFor(p)+'<td><span class="pts-pill">'+p.pts+'</span></td><td>'+dotsHtml+'</td><td>'+streakHtml+'</td></tr>';
     });
   } else {
     html = '<tr><th></th><th style="text-align:left">Player</th><th>P</th><th>Pts</th><th>Avg</th><th>180s</th></tr>';
     if (!sorted.length) html += '<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted)">No results recorded.</td></tr>';
     sorted.forEach((p, i) => {
       const cls = p.name === me ? 'self-row' : '';
-      html += '<tr class="'+cls+'"><td>'+medalFor(i+1)+'</td>'+nameCellFor(p)+'<td>'+p.played+'</td><td><span class="pts-pill">'+p.pts+'</span></td><td>'+(p.avg>0?p.avg.toFixed(1):'-')+'</td><td>'+p.s180+'</td></tr>';
+      html += '<tr class="'+cls+'"><td>'+medalFor(i+1, p.name)+'</td>'+nameCellFor(p)+'<td>'+p.played+'</td><td><span class="pts-pill">'+p.pts+'</span></td><td>'+(p.avg>0?p.avg.toFixed(1):'-')+'</td><td>'+p.s180+'</td></tr>';
     });
   }
-  document.getElementById('ltblEl').innerHTML = html;
+  const tblEl = document.getElementById('ltblEl');
+  tblEl.innerHTML = html;
+  const detailed = tableViewMode === 'detailed';
+  tblEl.classList.toggle('sticky-head', !detailed);
+  tblEl.parentNode.classList.toggle('scroll', detailed);
+  let noteEl = document.getElementById('ltblNote');
+  if (!noteEl) { noteEl = document.createElement('div'); noteEl.id = 'ltblNote'; noteEl.className = 'tbl-note'; tblEl.parentNode.parentNode.appendChild(noteEl); }
+  noteEl.textContent = prev ? 'Arrows show places gained or lost since before Week ' + prev.seasonWeek + '.' : '';
+}
+
+// Where everyone stood before the most recent week with results, using the
+// same ordering as the table on screen (points, diff, legs for), so the
+// arrows always agree with what is shown. Live season only.
+function _prevRankInfo(sortedNow) {
+  if (!currentSeasonName) return null;
+  const games = fixtures.filter(function(f) { return f.done && f.season === currentSeasonName; });
+  if (!games.length) return null;
+  const lastWeek = Math.max.apply(null, games.map(function(f) { return f.week; }));
+  const prior = games.filter(function(f) { return f.week < lastWeek; });
+  if (!prior.length) return null;
+  const t = {};
+  const row = function(n) { return t[n] || (t[n] = { name: n, pts: 0, lf: 0, la: 0 }); };
+  prior.forEach(function(f) {
+    const a = row(f.p1), b = row(f.p2);
+    a.pts += f.s1; a.lf += f.s1; a.la += f.s2;
+    b.pts += f.s2; b.lf += f.s2; b.la += f.s1;
+  });
+  const order = Object.values(t).sort(function(a, b) {
+    return b.pts - a.pts || (b.lf - b.la) - (a.lf - a.la) || b.lf - a.lf;
+  });
+  const rank = {};
+  order.forEach(function(r, i) { rank[r.name] = i + 1; });
+  const sample = games.find(function(f) { return f.week === lastWeek; });
+  return { rank: rank, seasonWeek: (sample && sample.seasonWeek) || lastWeek };
 }
 function goProfile(name) { profileTarget = name; switchView('profile'); }
 
