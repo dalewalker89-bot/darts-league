@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>Murrayfield Wanderers Darts League · Admin</title>
+<meta name="apple-mobile-web-app-title" content="Murrayfield Wanderers Darts League · Admin"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0b0c10"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="apple-touch-icon" href="icons/icon-180.png"/>
+<script src="config.js"></script>
+<script src="js/gas-bridge.js"></script>
+<script src="js/pwa.js" defer></script>
+<style>
+:root {
+  --bg:     #0a0b0f;
+  --card:   #14161d;
+  --card2:  #1b1e28;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --accent: #e0264f;
+  --gold:   #f0b429;
+  --green:  #2fbf71;
+  --text:   #f2f3f6;
+  --muted:  #9aa1b2;
+  --blue:   #3fa9f5;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 24px -10px rgba(0,0,0,.55);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  min-height: 100%; background: var(--bg); color: var(--text);
+  font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px;
+}
+.icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.hdr {
+  background: #0e1015; border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 1px 0 rgba(225,29,72,0.5);
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.hdr-left { display: flex; align-items: center; gap: 12px; }
+.hdr-back-btn { font-size: 19px; color: var(--muted); text-decoration: none; line-height: 1; padding: 2px 2px; display: flex; transition: color .15s; }
+.hdr-back-btn:active { color: var(--text); }
+.hdr-title { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.2px; text-transform: uppercase; line-height: 1.15; }
+.hdr-title-wrap { display: flex; flex-direction: column; }
+.hdr-subtitle { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-top: 1px; }
+.hdr-title span { color: var(--accent); }
+.week-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .3px; color: var(--gold);
+  background: rgba(240,180,41,0.1); border: 1px solid rgba(240,180,41,0.28);
+  border-radius: 6px; padding: 3px 9px;
+}
+.screen { display: none; padding: 16px; max-width: 560px; margin: 0 auto; padding-bottom: 40px; }
+.screen.active { display: block; }
+
+.loading-wrap, .error-wrap { padding: 60px 16px; text-align: center; }
+.loading-icon, .error-icon { font-size: 40px; margin-bottom: 12px; }
+.loading-icon { animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--muted); font-size: 14px; }
+.error-text { color: var(--accent); font-size: 14px; margin-bottom: 16px; }
+.retry-btn {
+  padding: 10px 24px; border-radius: 8px; border: 1px solid rgba(225,29,72,0.4);
+  background: rgba(225,29,72,0.1); color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+
+.pin-wrap { padding-top: 32px; text-align: center; }
+.pin-logo { margin-bottom: 10px; }
+.pin-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: .3px; margin-bottom: 4px; }
+.pin-sub   { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+.pin-dots  { display: flex; justify-content: center; gap: 14px; margin-bottom: 26px; }
+.pin-dot   { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--border-strong); background: transparent; transition: all 0.15s; }
+.pin-dot.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240,180,41,0.18); }
+.pin-grid  { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; max-width: 250px; margin: 0 auto; }
+.pin-btn   {
+  height: 58px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 600; box-shadow: var(--shadow);
+  cursor: pointer; transition: background 0.1s, transform 0.08s; user-select: none;
+}
+.pin-btn:active { background: var(--card2); transform: scale(0.95); }
+.pin-btn.del    { font-size: 18px; }
+.pin-err { color: var(--accent); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+/* Role badge (top-left of Admin Home) + the view-only banner shown to
+   Committee/Viewer wherever a section has controls they can't use. */
+.role-badge { display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; margin-bottom: 10px; }
+.role-badge.admin     { background: rgba(240,180,41,0.18); color: var(--gold); }
+.role-badge.committee { background: rgba(63,169,245,0.18); color: #3fa9f5; }
+.role-badge.viewer    { background: rgba(255,255,255,0.08); color: var(--muted); }
+.view-only-banner { background: var(--panel3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+/* A control a role isn't allowed to use -- stays visible so the layout
+   and the "what exists here" picture don't change, just inert. */
+[data-locked="1"] { opacity: 0.45; pointer-events: none; cursor: not-allowed; filter: grayscale(0.3); }
+.pin-role-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pin-role-row:last-child { border-bottom: none; }
+.pin-role-name { font-weight: 700; font-size: 14px; }
+.pin-role-sub  { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.pin-role-row .big-btn { width: auto; flex: none; padding: 8px 16px; margin-top: 0; }
+.perm-grid { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+.perm-grid th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 700; padding-bottom: 8px; }
+.perm-grid th.perm-col, .perm-grid td.perm-col { text-align: center; width: 70px; }
+.perm-grid td { padding: 9px 0; border-top: 1px solid var(--border); }
+.perm-grid td.perm-label { font-weight: 600; }
+.perm-grid input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--gold); }
+.perm-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+.tabbar { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.tabbtn { flex: 1; padding: 10px; text-align: center; border-radius: 8px; font-family: 'Barlow Condensed', sans-serif; font-size: 13.5px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
+.tabbtn.active { background: linear-gradient(135deg, var(--accent), #a8123c); color: #fff; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); margin-bottom: 10px; }
+.settings-card-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: none; padding: 0; margin: 0 0 10px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
+.settings-card-chevron { font-size: 12px; flex-shrink: 0; }
+.stat-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.stat-row:last-child { border-bottom: none; }
+.stat-row .v { font-weight: 700; color: var(--gold); }
+
+.mode-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+.switch-row-text { flex: 1; min-width: 0; padding-right: 12px; }
+.switch-row-title { font-weight: 700; font-size: 14.5px; }
+.switch-row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.switch { position: relative; width: 46px; height: 27px; flex-shrink: 0; border-radius: 999px; background: var(--card2); border: 1px solid var(--border-strong); cursor: pointer; transition: background .15s; }
+.switch.on { background: var(--green); border-color: var(--green); }
+.switch-knob { position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: left .15s; }
+.switch.on .switch-knob { left: 21px; }
+.season-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.season-row:last-child { border-bottom: none; }
+.season-row-name { font-weight: 700; }
+.season-row-range { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.season-row-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--green); background: rgba(47,191,113,0.12); border: 1px solid rgba(47,191,113,0.3); border-radius: 5px; padding: 2px 7px; }
+.season-row-badge.closed { color: var(--muted); background: rgba(148,163,184,0.1); border-color: var(--border-strong); }
+.mode-btn {
+  flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card2); color: var(--muted); font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13.5px; font-weight: 600; letter-spacing: .3px; text-align: center; cursor: pointer; transition: all .15s;
+}
+.mode-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(240,180,41,0.08); }
+.board-rule-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.board-rule-row:last-of-type { border-bottom: none; }
+.board-rule-row.active { color: var(--text); }
+.board-rule-row.active .board-rule-count { color: var(--gold); }
+.board-rule-count { font-weight: 700; }
+.board-rule-current { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-strong); font-size: 13px; font-weight: 700; color: var(--gold); text-align: center; }
+
+.big-btn {
+  width: 100%; padding: 16px; border-radius: 10px; border: none;
+  background: var(--green); color: #06170e; font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 700; cursor: pointer; letter-spacing: 0.6px; margin-top: 4px;
+  box-shadow: 0 4px 14px -4px rgba(47,191,113,0.45); transition: transform .12s, box-shadow .12s;
+}
+.big-btn:active { transform: scale(0.985); }
+.big-btn:disabled { background: var(--card2); color: var(--muted); box-shadow: none; }
+.big-btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); margin-top: 10px; box-shadow: none; }
+.big-btn.danger { background: linear-gradient(135deg, var(--accent), #a8123c); color: #fff; box-shadow: 0 4px 14px -4px rgba(225,29,72,0.45); }
+
+.result-box { border-radius: 10px; padding: 14px; margin-top: 14px; font-size: 13px; }
+.result-box.ok  { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.35); color: var(--green); }
+.result-box.err { background: rgba(225,29,72,0.1); border: 1px solid rgba(225,29,72,0.35); color: var(--accent); }
+.result-box ul { margin: 8px 0 0 18px; }
+.result-box.info { background: var(--card2); border: 1px solid var(--border-strong); color: var(--text); }
+.result-box .stat-row { padding: 6px 0; }
+.result-box .stat-row:last-child { border-bottom: none; }
+.result-box .stat-label { color: var(--muted); }
+.board-stat-block { padding: 10px 2px; border-bottom: 1px solid var(--border); }
+.board-stat-block:last-child { border-bottom: none; }
+.board-stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--text); }
+.board-stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.board-stat-clean { color: var(--green); font-weight: 600; }
+.board-stat-warn { color: var(--gold); font-weight: 600; }
+.board-rules-check { font-size: 11.5px; padding: 7px 0 0; margin-top: 6px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 3px; }
+.rule-check-row { display: flex; align-items: center; gap: 6px; }
+.rule-check-mark { font-weight: 700; width: 14px; text-align: center; flex-shrink: 0; }
+.rule-check-row.ok { color: var(--muted); }
+.rule-check-row.ok .rule-check-mark { color: var(--green); }
+.rule-check-row.warn { color: var(--text); }
+.rule-check-row.warn .rule-check-mark { color: var(--accent); }
+.gen-verdict { font-size: 12.5px; line-height: 1.5; margin: 2px 0 12px; padding: 9px 11px; border-radius: 8px; }
+.gen-verdict-ok { background: rgba(47,191,113,0.1); color: var(--green); }
+.gen-verdict-partial { background: rgba(240,180,41,0.1); color: var(--gold); }
+.info-btn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--card2); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+.info-btn:active { color: var(--text); }
+
+.link-btn { color: var(--blue); font-size: 13px; background: none; border: none; cursor: pointer; padding: 4px 0; }
+
+.section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 10px; }
+.board-btn {
+  width: 100%; padding: 14px 16px; margin-bottom: 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.board-btn.done { border-color: rgba(34,197,94,0.4); }
+.board-title { font-weight: 700; font-size: 15px; }
+.board-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.board-status { font-size: 12px; font-weight: 700; }
+.board-status.done { color: var(--green); }
+.board-status.pend { color: var(--muted); }
+
+.home-tile {
+  width: 100%; padding: 14px 14px; margin-bottom: 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  font-family: inherit; transition: border-color .15s, background .15s;
+}
+.home-tile:active { background: var(--card2); }
+.home-tile-icon {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 9px;
+  background: rgba(240,180,41,0.1); color: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+}
+.home-tile-icon .icon { width: 19px; height: 19px; }
+.home-tile-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.home-tile-title { font-weight: 700; font-size: 14.5px; }
+.home-tile-sub { font-size: 11.5px; color: var(--muted); }
+.home-tile-chev { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted); }
+.home-tile-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-left: 6px; vertical-align: middle; }
+
+.att-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 12px; margin-bottom: 8px;
+}
+.att-row-name { font-weight: 700; font-size: 14px; flex-shrink: 0; }
+.att-row select {
+  flex-shrink: 0; padding: 7px 26px 7px 10px; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa1b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat; background-position: right 6px center; background-size: 14px;
+}
+.att-row select.st-no { color: var(--muted); }
+.att-row select.st-yes { color: var(--green); border-color: rgba(47,191,113,0.35); }
+.att-row select.st-pending { color: var(--gold); border-color: rgba(240,180,41,0.35); }
+.att-row.pending { border-color: rgba(240,180,41,0.3); background: rgba(240,180,41,0.05); }
+
+.att-summary-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.att-summary-row:last-child { border-bottom: none; }
+.att-summary-row .v { font-weight: 700; }
+.att-summary-row.pending .v { color: var(--gold); }
+.att-chase-box { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--text); margin-top: 4px; }
+.att-lock-banner { background: rgba(224,38,79,0.08); border: 1px solid rgba(224,38,79,0.3); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: var(--text); margin-bottom: 12px; }
+.att-lock-banner strong { color: var(--accent); }
+.att-capacity-note { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; line-height: 1.4; font-weight: 600; }
+.att-capacity-ok    { background: rgba(47,191,113,0.10); border: 1px solid rgba(47,191,113,0.3);  color: var(--green); }
+.att-capacity-warn  { background: rgba(240,180,41,0.10); border: 1px solid rgba(240,180,41,0.3);  color: var(--gold); }
+.att-capacity-over  { background: rgba(224,38,79,0.10);  border: 1px solid rgba(224,38,79,0.3);   color: var(--accent); }
+.att-unlock-toggle { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.att-unlock-toggle input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+#attList.locked { opacity: 0.55; pointer-events: none; }
+
+.announce-current-box { background: var(--card2); border: 1px solid var(--border-strong); border-left: 3px solid var(--gold); border-radius: 8px; padding: 12px 14px; margin-bottom: 4px; }
+.announce-current-text { font-size: 14px; font-weight: 600; line-height: 1.4; white-space: pre-wrap; }
+.announce-current-meta { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+.player-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 12px; margin-bottom: 8px;
+}
+.player-row-info { min-width: 0; }
+.player-row-name { font-weight: 700; font-size: 14px; }
+.player-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.player-row-username {
+  display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--accent);
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px;
+  padding: 2px 7px; margin-top: 4px; letter-spacing: .2px;
+}
+.player-row-edit {
+  flex-shrink: 0; background: none; border: 1px solid var(--border); border-radius: 7px;
+  color: var(--text); font-size: 11.5px; font-weight: 700; padding: 7px 10px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: .3px;
+}
+.player-row-archive {
+  flex-shrink: 0; background: none; border: 1px solid var(--border); border-radius: 7px;
+  color: var(--accent); font-size: 11.5px; font-weight: 700; padding: 7px 10px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: .3px;
+}
+.player-row-unarchive {
+  flex-shrink: 0; background: none; border: 1px solid rgba(245,197,24,0.35); border-radius: 7px;
+  color: var(--gold); font-size: 11.5px; font-weight: 700; padding: 7px 10px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: .3px;
+}
+.player-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.archived-hint { font-size: 11.5px; color: var(--muted); margin: -4px 0 10px; }
+
+.back-btn {
+  display: flex; align-items: center; gap: 6px; font-size: 14px;
+  color: var(--blue); background: none; border: none; cursor: pointer; margin-bottom: 16px; padding: 4px 0;
+}
+.match-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  margin-bottom: 10px; overflow: hidden; cursor: pointer;
+}
+.match-card.done { border-color: rgba(34,197,94,0.3); }
+.match-inner { padding: 12px 14px; }
+.match-players { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; }
+.match-vs { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+.match-score { text-align: center; font-size: 18px; font-weight: 800; color: var(--gold); margin: 4px 0 0; }
+.match-score.pend { color: var(--muted); font-size: 11px; font-weight: 400; font-style: italic; }
+.match-marker { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.match-marker .mkname { color: #ffffff; font-weight: 600; }
+.match-avgs   { font-size: 11px; color: #a3e635; margin-top: 2px; }
+.winner { color: var(--green); }
+
+.entry-header { margin-bottom: 20px; }
+.entry-vs { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 700; text-align: center; }
+.entry-vs .pname { flex: 1; }
+.entry-vs .pname.left  { text-align: left; }
+.entry-vs .pname.right { text-align: right; }
+.entry-vs .vs { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+.entry-marker { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.entry-marker .mkname { color: #ffffff; font-weight: 600; }
+.entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.entry-sep  { grid-column: 1 / -1; border-top: 1px solid var(--border); margin: 4px 0; }
+.entry-section-label { grid-column: 1 / -1; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 2px; margin-bottom: -4px; }
+.field-group { display: flex; flex-direction: column; gap: 4px; }
+.field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+.field-input {
+  width: 100%; padding: 11px 12px; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-size: 18px; font-weight: 700; text-align: center;
+  appearance: none; -webkit-appearance: none;
+}
+.field-input:focus { outline: none; border-color: var(--gold); }
+.field-input.score-input { font-size: 24px; color: var(--gold); }
+.field-input.error { border-color: var(--accent) !important; }
+.leg-total { grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--muted); margin: -4px 0 4px; }
+.leg-total.ok  { color: var(--green); }
+.leg-total.err { color: var(--accent); }
+
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 18px; font-size: 14px; font-weight: 600; transition: transform 0.25s; z-index: 999; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.ok  { border-color: rgba(34,197,94,0.5); color: var(--green); }
+.toast.err { border-color: rgba(225,29,72,0.5);  color: var(--accent); }
+
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--text);
+  border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+}
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none;
+  align-items: center; justify-content: center; z-index: 100; padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 22px; max-width: 360px; width: 100%;
+}
+.modal-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.modal-text { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions button { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+.modal-actions .cancel { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+.modal-actions .confirm { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <a class="hdr-back-btn" href="app.html" title="Back to app">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="20" y1="12" x2="4" y2="12"/><polyline points="10 6 4 12 10 18"/></svg>
+    </a>
+    <div class="hdr-title-wrap">
+      <div class="hdr-title">MURRAYFIELD WANDERERS DARTS LEAGUE</div>
+      <div class="hdr-subtitle">Admin</div>
+    </div>
+  </div>
+  <div class="week-badge" id="weekBadge">Week –</div>
+</div>
+
+<div class="screen active" id="screenLoading">
+  <div class="loading-wrap">
+    <div class="loading-icon"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px;stroke-width:1.5;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+    <div class="loading-text">Loading…</div>
+  </div>
+</div>
+
+<div class="screen" id="screenError">
+  <div class="error-wrap">
+    <div class="error-icon"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px;stroke-width:1.5;"><path d="M12 3 2 20h20L12 3z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg></div>
+    <div class="error-text" id="errorMsg">Something went wrong.</div>
+    <button class="retry-btn" onclick="location.reload()">Retry</button>
+  </div>
+</div>
+
+<div class="screen" id="screenPin">
+  <div class="pin-wrap">
+    <div class="pin-logo"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px;stroke-width:1.6;color:var(--accent);"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <div class="pin-title">Admin Access</div>
+    <div class="pin-sub">Enter PIN to continue</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="d0"></div>
+      <div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div>
+      <div class="pin-dot" id="d3"></div>
+    </div>
+    <div class="pin-grid" id="pinGrid"></div>
+    <div class="pin-err" id="pinErr"></div>
+  </div>
+</div>
+
+<div class="screen" id="screenMain">
+
+  <div id="paneHome">
+    <div id="roleBadgeWrap"></div>
+    <div class="card">
+      <div class="card-title">Week <span id="wkNum">–</span> Overview</div>
+      <div class="stat-row"><span>Attending</span><span class="v" id="attCount">–</span></div>
+      <div class="stat-row"><span>Fixtures generated?</span><span class="v" id="fixStatus">–</span></div>
+    </div>
+
+    <p class="section-title">Manage</p>
+    <button class="home-tile" onclick="showSection('Attendance')">
+      <span class="home-tile-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6"/><polyline points="9 12 11 14 15 9"/></svg></span>
+      <span class="home-tile-text"><span class="home-tile-title">Attendance</span><span class="home-tile-sub">Who's playing this week</span></span>
+      <svg class="icon home-tile-chev" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <button class="home-tile" onclick="showSection('Fixtures')">
+      <span class="home-tile-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span class="home-tile-text"><span class="home-tile-title">Fixtures</span><span class="home-tile-sub">Generate matches, advance the week</span></span>
+      <svg class="icon home-tile-chev" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <button class="home-tile" onclick="showSection('Scores')">
+      <span class="home-tile-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+      <span class="home-tile-text"><span class="home-tile-title">Scores</span><span class="home-tile-sub">Enter results by board</span></span>
+      <svg class="icon home-tile-chev" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <button class="home-tile" onclick="showSection('Message')">
+      <span class="home-tile-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v13H8l-4 3.5V4z"/></svg></span>
+      <span class="home-tile-text"><span class="home-tile-title">Committee Message<span class="home-tile-dot" id="msgTileDot" style="display:none"></span></span><span class="home-tile-sub" id="msgTileSub">Post an update for players</span></span>
+      <svg class="icon home-tile-chev" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <button class="home-tile" onclick="showSection('Players')">
+      <span class="home-tile-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15 13.2c2.6.4 4.5 2.6 4.5 5.3"/></svg></span>
+      <span class="home-tile-text"><span class="home-tile-title">Players</span><span class="home-tile-sub">Add or remove from the roster</span></span>
+      <svg class="icon home-tile-chev" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+    <button class="home-tile" onclick="showSection('Settings')">
+      <span class="home-tile-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <span class="home-tile-text"><span class="home-tile-title">Settings</span><span class="home-tile-sub">PIN, seasons</span></span>
+      <svg class="icon home-tile-chev" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+  </div>
+
+  <div id="paneMessage" style="display:none">
+    <button class="back-btn" onclick="showHome()"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Admin Home</button>
+    <div class="card">
+      <div class="card-title">Committee Message</div>
+      <div id="announceCurrent" style="display:none">
+        <div class="announce-current-box">
+          <div class="announce-current-text" id="announceCurrentText"></div>
+          <div class="announce-current-meta" id="announceCurrentMeta"></div>
+        </div>
+        <button class="big-btn secondary" style="margin-top:10px" id="clearMsgBtn" onclick="clearAnnouncementClick()">Clear Message</button>
+      </div>
+      <div class="field-group" style="margin-bottom:10px">
+        <div class="field-label">Message</div>
+        <textarea class="field-input" id="announceMsg" style="text-align:left;font-size:14px;font-weight:500;height:70px;resize:vertical;padding-top:10px" placeholder="e.g. No darts next Thursday - venue's closed for a private event"></textarea>
+      </div>
+      <div class="field-group" style="margin-bottom:12px">
+        <div class="field-label">Your Name</div>
+        <input class="field-input" id="announceName" style="text-align:left;font-size:15px;font-weight:600" placeholder="So players know who posted it"/>
+      </div>
+      <button class="big-btn" id="postMsgBtn" onclick="postAnnouncementClick()">Post to Home Screen</button>
+      <div id="announceResult"></div>
+    </div>
+  </div>
+
+  <div id="paneSettings" style="display:none">
+    <button class="back-btn" onclick="showHome()"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Admin Home</button>
+
+    <div class="card">
+      <button class="settings-card-toggle" onclick="toggleSettingsCard('accessCodes')">
+        <span>Access Codes</span><span class="settings-card-chevron" id="settingsChev-accessCodes">▾</span>
+      </button>
+      <div class="settings-card-body" id="settingsBody-accessCodes" style="display:none">
+      <div class="switch-row-sub" style="margin-bottom:4px;">Three PINs control what each person can do here. Only Admin can change any of them.</div>
+      <div class="pin-role-row">
+        <div><div class="pin-role-name">Admin</div><div class="pin-role-sub">Everything, including these codes</div></div>
+        <button class="big-btn secondary" id="changePinBtn-admin" onclick="openPinModal('admin')">Change</button>
+      </div>
+      <div class="pin-role-row">
+        <div><div class="pin-role-name">Committee</div><div class="pin-role-sub">Scores, attendance &amp; fixture generation only</div></div>
+        <button class="big-btn secondary" id="changePinBtn-committee" onclick="openPinModal('committee')">Change</button>
+      </div>
+      <div class="pin-role-row">
+        <div><div class="pin-role-name">Viewer</div><div class="pin-role-sub">View everything, change nothing</div></div>
+        <button class="big-btn secondary" id="changePinBtn-viewer" onclick="openPinModal('viewer')">Change</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="settings-card-toggle" onclick="toggleSettingsCard('permissions')">
+        <span>Permissions</span><span class="settings-card-chevron" id="settingsChev-permissions">▾</span>
+      </button>
+      <div class="settings-card-body" id="settingsBody-permissions" style="display:none">
+      <div class="switch-row-sub" style="margin-bottom:4px;">Tick what Committee and Viewer can each do. Admin always has everything.</div>
+      <table class="perm-grid">
+        <thead><tr><th>Capability</th><th class="perm-col">Committee</th><th class="perm-col">Viewer</th></tr></thead>
+        <tbody id="permGridBody"></tbody>
+      </table>
+      <button class="big-btn secondary" id="savePermsBtn" style="margin-top:12px" onclick="savePermissions()">Save Permissions</button>
+      <div class="perm-note">Admin can always change any PIN and run the testing wipes. Tick the boxes above to let Committee and/or Viewer do the same for their own PIN or the testing wipes too -- the Admin PIN itself, and this Permissions grid, always stay Admin-only.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="settings-card-toggle" onclick="toggleSettingsCard('seasons')">
+        <span>Seasons</span><span class="settings-card-chevron" id="settingsChev-seasons">▾</span>
+      </button>
+      <div class="settings-card-body" id="settingsBody-seasons" style="display:none">
+      <div id="seasonsList"><div class="stat-row"><span class="v" style="color:var(--muted)">Loading…</span></div></div>
+      <button class="big-btn" style="margin-top:12px" id="startSeasonBtn" onclick="openStartSeasonModal()">Start New Season</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="settings-card-toggle" onclick="toggleSettingsCard('testing')">
+        <span>Testing</span><span class="settings-card-chevron" id="settingsChev-testing">▾</span>
+      </button>
+      <div class="settings-card-body" id="settingsBody-testing" style="display:none">
+      <div class="switch-row-sub" style="margin-bottom:12px;">Clear just the one thing that needs redone for this week -- none of these touch past weeks or the week number, and each is independent of the others.</div>
+      <button class="big-btn danger" id="clearScoresBtn" onclick="clearWeekScores()">Clear Scores</button>
+      <div class="switch-row-sub" style="margin:6px 0 12px;">Keeps this week's boards and pairings -- only the entered scores, averages, 180s, checkouts and quickest legs are wiped so they can be re-entered.</div>
+      <button class="big-btn danger" style="margin-top:0" id="clearAttendanceBtn" onclick="clearWeekAttendance()">Clear Attendance</button>
+      <div class="switch-row-sub" style="margin:6px 0 12px;">Resets everyone's attendance answer back to unset. Doesn't touch fixtures or scores.</div>
+      <button class="big-btn danger" style="margin-top:0" id="clearFixturesBtn" onclick="clearWeekFixtures()">Clear Fixtures</button>
+      <div class="switch-row-sub" style="margin-top:6px;">Deletes this week's boards and pairings entirely (any scores go with them) -- you'll need to Generate Fixtures again. Attendance answers are untouched.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="paneFixtures" style="display:none">
+    <button class="back-btn" onclick="showHome()"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Admin Home</button>
+    <div class="card">
+      <div class="card-title">Generate Fixtures</div>
+      <div class="mode-toggle">
+        <div class="mode-btn active" id="modeAlgoBtn" onclick="setMode('algorithm')">Algorithm</div>
+        <div class="mode-btn" id="modeTmplBtn" onclick="setMode('template')">Template</div>
+      </div>
+      <button class="big-btn" id="genBtn" onclick="generate(false)">Generate Fixtures</button>
+      <button class="big-btn secondary" id="advanceWeekBtn" onclick="advanceWeek()">Advance to Next Week</button>
+      <div id="genResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Fixture Visibility</div>
+      <div class="switch-row">
+        <div class="switch-row-text">
+          <div class="switch-row-title">Show current week's fixtures</div>
+          <div class="switch-row-sub">Off hides this week's board draw from players until you're ready to release it</div>
+        </div>
+        <div class="switch" id="showFixturesSwitch" onclick="toggleShowFixtures()"><div class="switch-knob"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Board Count Logic</div>
+      <div class="board-rule-row" data-min="0" data-max="19">
+        <span>19 or fewer players</span>
+        <span class="board-rule-count">3 boards</span>
+      </div>
+      <div class="board-rule-row" data-min="20" data-max="24">
+        <span>20–24 players</span>
+        <span class="board-rule-count">4 boards</span>
+      </div>
+      <div class="board-rule-row" data-min="25" data-max="9999">
+        <span>25 or more players</span>
+        <span class="board-rule-count">5 boards</span>
+      </div>
+      <div class="board-rule-current" id="boardRuleCurrent">–</div>
+    </div>
+  </div>
+
+  <div id="paneAttendance" style="display:none">
+    <button class="back-btn" onclick="showHome()"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Admin Home</button>
+    <p class="section-title">Week <span id="attWkNum">–</span> Attendance</p>
+    <div class="att-lock-banner" id="attLockBanner" style="display:none">
+      <strong>Locked:</strong> fixtures for this week have already been generated, so attendance is locked to keep it in sync with them.
+      <label class="att-unlock-toggle"><input type="checkbox" id="attUnlockChk" onchange="onAttUnlockToggle(this)"> Unlock to override anyway</label>
+    </div>
+    <div class="card" id="attSummaryCard" style="display:none">
+      <div class="card-title">Response Summary</div>
+      <div id="attSummaryRows"></div>
+      <div id="attChaseWrap" style="display:none">
+        <div class="field-label" style="margin-top:10px">Still to reply (tap to copy names)</div>
+        <div class="att-chase-box" id="attChaseBox" onclick="copyChaseList()"></div>
+      </div>
+    </div>
+    <div id="attList"></div>
+    <button class="big-btn" id="attSaveBtn" onclick="saveAttendance()">Save Attendance</button>
+  </div>
+
+  <div id="panePlayers" style="display:none">
+    <button class="back-btn" onclick="showHome()"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Admin Home</button>
+    <div class="card">
+      <div class="card-title">Add Player</div>
+      <div class="field-group" style="margin-bottom:10px">
+        <div class="field-label">Name</div>
+        <input class="field-input" id="newPlayerName" style="text-align:left;font-size:15px;font-weight:600" placeholder="Player name"/>
+      </div>
+      <div class="field-group" style="margin-bottom:12px">
+        <div class="field-label">Nationality</div>
+        <input class="field-input" id="newPlayerNat" style="text-align:left;font-size:15px;font-weight:600" placeholder="e.g. Scottish"/>
+      </div>
+      <button class="big-btn" id="addPlayerBtn" onclick="submitAddPlayer()">Add Player</button>
+    </div>
+    <p class="section-title">Current Players</p>
+    <div id="playerList"></div>
+    <p class="section-title">Archived Players</p>
+    <p class="archived-hint">Archived players are moved off the roster and attendance sheet. Their results stay intact — unarchive to bring them back.</p>
+    <div id="archivedPlayerList"></div>
+  </div>
+
+  <div id="paneScores" style="display:none">
+    <div class="screen active" id="screenBoards">
+      <button class="back-btn" onclick="showHome()"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Admin Home</button>
+      <p class="section-title" id="boardListTitle">Select a board – Week –</p>
+      <div id="boardList"></div>
+    </div>
+
+    <div class="screen" id="screenMatches">
+      <button class="back-btn" onclick="showBoards()">← Back to boards</button>
+      <p class="section-title" id="matchBoardTitle">Board –</p>
+      <div id="matchList"></div>
+    </div>
+
+    <div class="screen" id="screenEntry">
+      <button class="back-btn" id="entryBack">← Back to board</button>
+      <div class="entry-header">
+        <div class="entry-vs">
+          <div class="pname left" id="ep1">Player 1</div>
+          <div class="vs">vs</div>
+          <div class="pname right" id="ep2">Player 2</div>
+        </div>
+        <div class="entry-marker" id="eMarker"></div>
+      </div>
+      <div class="entry-grid">
+        <div class="entry-section-label">Scores (must total 3)</div>
+        <div class="field-group"><div class="field-label" id="lbl-s1">P1 Score</div><input class="field-input score-input" id="inp-s1" type="number" min="0" max="3" inputmode="numeric" placeholder="0"/></div>
+        <div class="field-group"><div class="field-label" id="lbl-s2">P2 Score</div><input class="field-input score-input" id="inp-s2" type="number" min="0" max="3" inputmode="numeric" placeholder="0"/></div>
+        <div class="leg-total" id="legTotal"></div>
+        <div class="entry-sep"></div>
+        <div class="entry-section-label">Three-Dart Averages</div>
+        <div class="field-group"><div class="field-label" id="lbl-a1">Avg P1</div><input class="field-input" id="inp-a1" type="number" step="0.01" inputmode="decimal" placeholder="0.0"/></div>
+        <div class="field-group"><div class="field-label" id="lbl-a2">Avg P2</div><input class="field-input" id="inp-a2" type="number" step="0.01" inputmode="decimal" placeholder="0.0"/></div>
+        <div class="entry-section-label">180s</div>
+        <div class="field-group"><div class="field-label" id="lbl-e1">180s P1</div><input class="field-input" id="inp-e1" type="number" min="0" inputmode="numeric" placeholder="0"/></div>
+        <div class="field-group"><div class="field-label" id="lbl-e2">180s P2</div><input class="field-input" id="inp-e2" type="number" min="0" inputmode="numeric" placeholder="0"/></div>
+        <div class="entry-section-label">High Checkout</div>
+        <div class="field-group"><div class="field-label" id="lbl-hc1">Hi-Co P1</div><input class="field-input" id="inp-hc1" type="number" min="0" inputmode="numeric" placeholder="0"/></div>
+        <div class="field-group"><div class="field-label" id="lbl-hc2">Hi-Co P2</div><input class="field-input" id="inp-hc2" type="number" min="0" inputmode="numeric" placeholder="0"/></div>
+        <div class="entry-section-label">Quickest Leg (darts)</div>
+        <div class="field-group"><div class="field-label" id="lbl-ql1">Qkst Leg P1</div><input class="field-input" id="inp-ql1" type="number" min="0" inputmode="numeric" placeholder="0"/></div>
+        <div class="field-group"><div class="field-label" id="lbl-ql2">Qkst Leg P2</div><input class="field-input" id="inp-ql2" type="number" min="0" inputmode="numeric" placeholder="0"/></div>
+      </div>
+      <button class="save-btn big-btn" id="saveBtn" onclick="saveScore()">Save Score</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title">Fixtures already exist</div>
+    <div class="modal-text" id="confirmText">Week fixtures already exist. Regenerate them? This deletes the current week's matches and any scores entered.</div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeConfirmModal()">Cancel</button>
+      <button class="confirm" id="confirmRegenBtn" onclick="confirmRegenerate()">Regenerate</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal">
+    <div class="modal-title" id="pinModalTitle">Change PIN</div>
+    <div class="field-group" style="margin-bottom:10px">
+      <div class="field-label" id="curPinLabel">Current Admin PIN</div>
+      <input class="field-input" id="curPinInp" type="password" inputmode="numeric" placeholder="••••"/>
+    </div>
+    <div class="field-group" style="margin-bottom:14px">
+      <div class="field-label" id="newPinLabel">New PIN (4 digits)</div>
+      <input class="field-input" id="newPinInp" type="password" inputmode="numeric" placeholder="••••"/>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closePinModal()">Cancel</button>
+      <button class="confirm" onclick="submitPinChange()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editNatModal">
+  <div class="modal">
+    <div class="modal-title">Edit Country</div>
+    <div class="modal-text" id="editNatName" style="margin-bottom:10px"></div>
+    <div class="field-group" style="margin-bottom:14px">
+      <div class="field-label">Country</div>
+      <input class="field-input" id="editNatInp" style="text-align:left;font-size:15px;font-weight:600" placeholder="e.g. Scottish"/>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeEditNatModal()">Cancel</button>
+      <button class="confirm" id="editNatSaveBtn" onclick="submitEditNationality()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="startSeasonModal">
+  <div class="modal">
+    <div class="modal-title">Start New Season</div>
+    <div class="field-group" style="margin-bottom:10px">
+      <div class="field-label">Name this season (ending now)</div>
+      <input class="field-input" id="closingSeasonInp" style="text-align:left;font-size:15px;font-weight:600" placeholder="e.g. Season 2"/>
+    </div>
+    <div class="field-group" style="margin-bottom:14px">
+      <div class="field-label">Name the new season (starting next week)</div>
+      <input class="field-input" id="openingSeasonInp" style="text-align:left;font-size:15px;font-weight:600" placeholder="e.g. Season 3"/>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeStartSeasonModal()">Cancel</button>
+      <button class="confirm" onclick="submitStartSeason()">Start Season</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="fairnessInfoModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-title">How the fixture generator works</div>
+    <div class="modal-text" style="text-align:left; max-height:60vh; overflow-y:auto;">
+      <p><b>What it does.</b> Every week it builds the games for each board from who's attending and when they said they'd arrive. It doesn't just try one arrangement — it tries huge numbers of them for every board and keeps whichever comes out fairest.</p>
+      <p><b>What it's protecting, in order:</b></p>
+      <ol style="margin:0 0 10px 18px; padding:0;">
+        <li>The first game of the night is 6:30 starters only — 7:30 arrivals genuinely aren't there yet. This one is absolute: it is never traded away for anything else on this list.</li>
+        <li>Three things share equal second priority, so none of them gets sacrificed to fix another: nobody plays two games back to back with no break; 7:30 arrivals are also kept out of the <i>second</i> game wherever the night's mix allows it; and no 6:30 starter is made to wait until after a 7:30 arrival's first game to get their own first game in.</li>
+        <li>The person with the single worst wait is protected next — no one gets a rough night just to bring the group's average down.</li>
+        <li>Where possible, nobody plays, marks the next game, then plays again straight after with no rest.</li>
+        <li>Repeat opponents, in three steps: the exact same opponent as last week is a hard rule and never happens, full stop. Beyond that, every pairing that's already happened this season is avoided wherever that night's mix of players makes it possible — on the rare board where that genuinely can't be done, it falls back to guaranteeing just the last-week rule and finds the fairest arrangement it can around that. Further back than the current season, it still leans away from repeat pairings, more so the more recently they happened, so there's real variety over time rather than the same few match-ups coming round again and again.</li>
+        <li>Only once all of that is settled does it trim the total waiting time as low as it can go.</li>
+      </ol>
+      <p><b>Why 7:30 starters sometimes get a worse night.</b> This is the single biggest source of unevenness, and it's down to timing, not favouritism. A 7:30 arrival can never play in the first game, because they genuinely aren't there yet — and the system tries hard to keep them out of the second one too. When a board has a lot of 7:30 arrivals and not many 6:30 starters, there just aren't enough early players to go round, and no amount of reshuffling invents people who haven't turned up yet. In that situation the system finds the fairest result it can, not a perfect one, because a perfect one genuinely doesn't exist for that mix.</p>
+      <p><b>What "Best achievable" means.</b> If a board doesn't come out fully balanced, that isn't the system giving up early — it means it checked, and a perfect result isn't possible for that board's mix of players, so the closest one found is what's shown. The "Arrangements checked" number is the proof: how many different valid options were actually tried before settling on the best one.</p>
+      <p style="margin-bottom:0;"><b>Bottom line.</b> The same rules apply to every board, every week — nobody's picking favourites, and a board that isn't perfectly balanced is telling you something true about who's arriving when, not about the system.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="confirm" style="flex:none; width:100%;" onclick="closeFairnessInfoModal()">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────
+let pinEntry       = '';
+let currentPin      = '';
+let currentRole     = 'admin';
+let currentWeek    = 1;
+let currentSeasonWeek = 1;
+let currentSeasonName = '';
+let selectedMode   = 'algorithm';
+let allFixtures    = [];
+let currentAttendingCount = 0;
+let currentHasFixtures = false;
+let attUnlocked = false;
+let activeBoardNum = null;
+let activeMatch    = null;
+let boardMatches   = [];
+
+function showScreen(id) {
+  document.querySelectorAll('body > .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function showSubScreen(id) {
+  document.querySelectorAll('#paneScores .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── Boot ───────────────────────────────────────────────────────────
+function boot() {
+  showScreen('screenPin');
+  buildPinPad();
+}
+
+function buildPinPad() {
+  const grid = document.getElementById('pinGrid');
+  const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'];
+  grid.innerHTML = '';
+  nums.forEach(function(n) {
+    const btn = document.createElement('button');
+    btn.className = 'pin-btn' + (n === '⌫' ? ' del' : '');
+    btn.textContent = n === '' ? '' : n;
+    if (n === '') btn.style.visibility = 'hidden';
+    btn.addEventListener('click', function() { onPin(n); });
+    grid.appendChild(btn);
+  });
+}
+
+function onPin(val) {
+  if (val === '⌫') pinEntry = pinEntry.slice(0, -1);
+  else if (typeof val === 'number' && pinEntry.length < 4) pinEntry += val;
+  updatePinDots();
+  if (pinEntry.length === 4) checkPin();
+}
+
+function updatePinDots() {
+  for (let i = 0; i < 4; i++) document.getElementById('d' + i).classList.toggle('filled', i < pinEntry.length);
+}
+
+function checkPin() {
+  google.script.run.withSuccessHandler(function(res) {
+    if (res && res.ok) {
+      document.getElementById('pinErr').textContent = '';
+      currentPin  = pinEntry;
+      currentRole = res.role;
+      renderRoleBadge();
+      loadAdmin();
+    } else {
+      document.getElementById('pinErr').textContent = 'Incorrect PIN. Try again.';
+      pinEntry = '';
+      updatePinDots();
+    }
+  }).withFailureHandler(function(err) {
+    document.getElementById('pinErr').textContent = 'Error checking PIN.';
+    pinEntry = '';
+    updatePinDots();
+  }).checkAdminPin(pinEntry);
+}
+
+// Every control a role can't act on stays visible (so the section still
+// looks complete) but gets [disabled] + a greyed/inert look, backed up
+// by Code.js checking the same PIN server-side on every save -- Dale,
+// Oct 2026: "three codes in admin" (Admin/Committee/Viewer), then "a tick
+// button of what the three different levels can do" -- so what each of
+// Committee/Viewer can act on is now driven by the configurable matrix
+// (rolePerms, loaded from getRolePermissions()) instead of a hardcoded
+// list, and this grid is how Dale edits it himself from here on.
+const ROLE_LABELS = { admin: 'Admin', committee: 'Committee', viewer: 'Viewer' };
+const PERM_LABELS = { attendance: 'Attendance', fixtures: 'Fixtures (generate / advance week / visibility)',
+  scores: 'Scores', message: 'Committee Message', players: 'Players', seasons: 'Seasons',
+  pins: 'Change PINs (Committee/Viewer only -- Admin PIN always stays Admin-only)',
+  testing: 'Testing wipes (Clear Scores/Attendance/Fixtures)' };
+let rolePerms = null;
+// Which capability a given control needs -- checked against rolePerms[currentRole].
+const CAP_FOR_ID = {
+  genBtn: 'fixtures', advanceWeekBtn: 'fixtures', showFixturesSwitch: 'fixtures', confirmRegenBtn: 'fixtures',
+  attSaveBtn: 'attendance', attUnlockChk: 'attendance',
+  saveBtn: 'scores',
+  postMsgBtn: 'message', clearMsgBtn: 'message',
+  addPlayerBtn: 'players', editNatSaveBtn: 'players',
+  startSeasonBtn: 'seasons',
+  'changePinBtn-committee': 'pins', 'changePinBtn-viewer': 'pins',
+  clearScoresBtn: 'testing', clearAttendanceBtn: 'testing', clearFixturesBtn: 'testing'
+};
+// Changing the Admin PIN itself, and editing the Permissions grid, stay
+// Admin-only no matter what the matrix says. Everything else that used to
+// be hardcoded here -- the other two PIN-change buttons, the three testing
+// wipes -- is now configurable via CAP_FOR_ID's 'pins'/'testing' entries
+// above instead (Dale, Oct 2026: tick/untick PIN change and testing for
+// Committee/Viewer).
+const ALWAYS_ADMIN_IDS = ['changePinBtn-admin', 'savePermsBtn'];
+// Closed-by-default accordion for the four Settings cards, same pattern
+// as app.html's H2H Match History toggle (Dale, Oct 2026: "The settings
+// pages may just drop down so it's neater").
+function toggleSettingsCard(id) {
+  const body = document.getElementById('settingsBody-' + id);
+  const chev = document.getElementById('settingsChev-' + id);
+  if (!body) return;
+  const opening = body.style.display === 'none';
+  body.style.display = opening ? 'block' : 'none';
+  if (chev) chev.textContent = opening ? '\u25b4' : '\u25be';
+}
+function canDo(capability) {
+  if (currentRole === 'admin') return true;
+  if (!rolePerms) return false;
+  const r = rolePerms[currentRole];
+  return !!(r && r[capability]);
+}
+function _lockEl(id, locked) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.disabled = !!locked;
+  el.toggleAttribute('data-locked', !!locked);
+}
+function applyRoleUI() {
+  Object.keys(CAP_FOR_ID).forEach(function(id) { _lockEl(id, !canDo(CAP_FOR_ID[id])); });
+  ALWAYS_ADMIN_IDS.forEach(function(id) { _lockEl(id, currentRole !== 'admin'); });
+  renderPermissionsGrid();
+  // Dynamically-rendered rows (Players screen) re-check canDo('players')
+  // themselves at render time -- see renderPlayers/renderArchivedPlayers.
+}
+function renderPermissionsGrid() {
+  const body = document.getElementById('permGridBody');
+  if (!body) return;
+  const perms = rolePerms || { committee: {}, viewer: {} };
+  const locked = currentRole !== 'admin';
+  body.innerHTML = Object.keys(PERM_LABELS).map(function(cap) {
+    const c = !!(perms.committee && perms.committee[cap]);
+    const v = !!(perms.viewer && perms.viewer[cap]);
+    return '<tr>' +
+      '<td class="perm-label">' + PERM_LABELS[cap] + '</td>' +
+      '<td class="perm-col"><input type="checkbox" data-cap="' + cap + '" data-role="committee"' + (c ? ' checked' : '') + (locked ? ' disabled' : '') + '></td>' +
+      '<td class="perm-col"><input type="checkbox" data-cap="' + cap + '" data-role="viewer"' + (v ? ' checked' : '') + (locked ? ' disabled' : '') + '></td>' +
+      '</tr>';
+  }).join('');
+}
+function loadRolePermissions(cb) {
+  google.script.run.withSuccessHandler(function(perms) {
+    rolePerms = perms;
+    applyRoleUI();
+    if (cb) cb();
+  }).withFailureHandler(function() { if (cb) cb(); }).getRolePermissions();
+}
+function savePermissions() {
+  const next = { committee: {}, viewer: {} };
+  document.querySelectorAll('#permGridBody input[type="checkbox"]').forEach(function(inp) {
+    next[inp.getAttribute('data-role')][inp.getAttribute('data-cap')] = inp.checked;
+  });
+  const btn = document.getElementById('savePermsBtn');
+  btn.disabled = true;
+  google.script.run.withSuccessHandler(function(res) {
+    btn.disabled = currentRole !== 'admin';
+    if (res.ok) { showToast('Permissions saved ✓', 'ok'); rolePerms = next; applyRoleUI(); }
+    else { showToast(res.error || 'Failed to save', 'err'); }
+  }).withFailureHandler(function(err) {
+    btn.disabled = currentRole !== 'admin';
+    showToast('Error: ' + (err.message || err), 'err');
+  }).setRolePermissions(currentPin, next);
+}
+function renderRoleBadge() {
+  const wrap = document.getElementById('roleBadgeWrap');
+  if (!wrap) return;
+  const label = ROLE_LABELS[currentRole] || 'Admin';
+  if (currentRole === 'admin') { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = '<div class="role-badge ' + currentRole + '">' + label + '</div>' +
+    '<div class="view-only-banner">Signed in as <b>' + label + '</b> — ' +
+    (currentRole === 'committee'
+      ? 'you can act on whatever\'s ticked for Committee in Settings → Permissions; everything else here is view-only.'
+      : 'you can look around, but nothing here can be changed.') +
+    '</div>';
+}
+
+// keepSection: true refreshes the underlying week/attendance/fixture data
+// in the background without the loading-screen flash or jumping back to
+// Home -- used after an action taken FROM a specific section (generating
+// fixtures, advancing the week) so the admin stays where they were. The
+// PIN-entry initial load omits it, since landing on Home is correct there.
+function loadAdmin(keepSection) {
+  if (!keepSection) showScreen('screenLoading');
+  google.script.run.withSuccessHandler(function(data) {
+    currentWeek  = data.week;
+    currentSeasonWeek = data.seasonWeek || currentWeek;
+    currentSeasonName = data.seasonName || '';
+    allFixtures  = data.fixtures || [];
+    document.getElementById('weekBadge').textContent = data.seasonName ? (data.seasonName + ' \u00b7 Week ' + data.seasonWeek) : ('Week ' + currentWeek);
+    document.getElementById('wkNum').textContent = currentSeasonWeek;
+    document.getElementById('attCount').textContent = data.attendingCount + ' players';
+    currentAttendingCount = data.attendingCount || 0;
+    currentHasFixtures = !!data.hasFixtures;
+    renderBoardLogic();
+    document.getElementById('fixStatus').textContent = data.hasFixtures ? 'Yes' : 'Not yet';
+    document.getElementById('genResult').innerHTML = data.lastGenResult ? _renderGenResult(data.lastGenResult) : '';
+    loadAnnouncement();
+    renderRoleBadge();
+    loadRolePermissions();
+    if (!keepSection) {
+      showScreen('screenMain');
+      showSection('Home');
+    }
+  }).withFailureHandler(function(err) {
+    if (keepSection) { showToast('Refresh failed: ' + (err.message || err), 'err'); return; }
+    document.getElementById('errorMsg').textContent = 'Failed to load: ' + (err.message || err);
+    showScreen('screenError');
+  }).getAdminBootstrap();
+}
+
+// ── Home navigation ────────────────────────────────────────────────
+// screenMain is a home menu (like the router's landing tap-screen) with
+// five sections underneath it — everything that used to require opening
+// the spreadsheet directly now lives here.
+const ADMIN_PANES = ['Home', 'Fixtures', 'Scores', 'Attendance', 'Players', 'Settings', 'Message'];
+function showSection(name) {
+  ADMIN_PANES.forEach(function(n) {
+    document.getElementById('pane' + n).style.display = (n === name) ? 'block' : 'none';
+  });
+  window.scrollTo(0, 0);
+  if (name === 'Fixtures') renderBoardLogic();
+  if (name === 'Scores') showBoards();
+  if (name === 'Attendance') renderAttendance();
+  if (name === 'Players') { renderPlayers(); renderArchivedPlayers(); }
+  if (name === 'Settings') loadSettings();
+  if (name === 'Message') loadAnnouncement();
+}
+function showHome() {
+  showSection('Home');
+  // Refresh the overview numbers whenever navigating back — attendance/roster
+  // changes made in the other sections won't show up here otherwise.
+  google.script.run.withSuccessHandler(function(data) {
+    currentWeek = data.week;
+    currentSeasonWeek = data.seasonWeek || currentWeek;
+    currentSeasonName = data.seasonName || '';
+    allFixtures = data.fixtures || [];
+    document.getElementById('weekBadge').textContent = data.seasonName ? (data.seasonName + ' \u00b7 Week ' + data.seasonWeek) : ('Week ' + currentWeek);
+    document.getElementById('wkNum').textContent = currentSeasonWeek;
+    document.getElementById('attCount').textContent = data.attendingCount + ' players';
+    currentAttendingCount = data.attendingCount || 0;
+    currentHasFixtures = !!data.hasFixtures;
+    renderBoardLogic();
+    document.getElementById('fixStatus').textContent = data.hasFixtures ? 'Yes' : 'Not yet';
+    loadAnnouncement();
+  }).withFailureHandler(function(){}).getAdminBootstrap();
+}
+
+// Mirrors _boardCountForPlayers() in Code.js purely for display here --
+// if the Committee's tiers change, update both places.
+function _boardCountForPlayersDisplay(n) {
+  const MAX_BOARDS = 5;
+  const target = n >= 25 ? 5 : (n >= 20 ? 4 : 3);
+  return Math.min(target, MAX_BOARDS, Math.max(1, Math.floor(n / 3)));
+}
+function renderBoardLogic() {
+  const n = currentAttendingCount || 0;
+  document.querySelectorAll('.board-rule-row').forEach(function(row) {
+    const min = Number(row.dataset.min), max = Number(row.dataset.max);
+    row.classList.toggle('active', n >= min && n <= max);
+  });
+  const boards = _boardCountForPlayersDisplay(n);
+  document.getElementById('boardRuleCurrent').textContent =
+    n + ' attending this week \u2192 ' + boards + (boards === 1 ? ' board' : ' boards');
+}
+
+// ── Fixture generation ─────────────────────────────────────────────
+function setMode(m) {
+  selectedMode = m;
+  document.getElementById('modeAlgoBtn').classList.toggle('active', m === 'algorithm');
+  document.getElementById('modeTmplBtn').classList.toggle('active', m === 'template');
+}
+
+function _renderStats(stats) {
+  if (!stats) return '';
+  const boards = stats.boards || [];
+  const balancedCount = boards.filter(function(b) { return b.clean; }).length;
+  const allBalanced = stats.allClean;
+  const verdict = allBalanced
+    ? 'Every board follows the full fairness rules for tonight\'s attendance.'
+    : (balancedCount + ' of ' + boards.length + ' boards follow the full fairness rules. The rest show the fairest arrangement achievable for tonight\'s mix of arrival times — see below.');
+  const verdictCls = allBalanced ? 'gen-verdict-ok' : 'gen-verdict-partial';
+
+  const boardRows = boards.map(function(b) {
+    const cls = b.clean ? 'board-stat-clean' : 'board-stat-warn';
+    let label = 'Fully balanced';
+    if (!b.clean) {
+      label = b.sandwiches > 0
+        ? ('Best achievable — ' + b.sandwiches + ' no-rest turn' + (b.sandwiches === 1 ? '' : 's'))
+        : 'Best achievable';
+    }
+    const RULE_LABELS = {
+      noLateInGame0: "7:30 arrivals never in the first game",
+      noBackToBack: "No back-to-back games",
+      noLateInGame1: "7:30 arrivals kept out of the second game too",
+      earlyPlayersFirst: "6:30 starters play before a 7:30 arrival's first game",
+      noNoRestTurns: "No no-rest turns"
+    };
+    const rulesLine = b.rules
+      ? '<div class="board-rules-check">' + Object.keys(RULE_LABELS).map(function(key) {
+          const ok = !!b.rules[key];
+          return '<div class="rule-check-row ' + (ok ? 'ok' : 'warn') + '"><span class="rule-check-mark">' + (ok ? '\u2713' : '\u2717') + '</span><span>' + RULE_LABELS[key] + '</span></div>';
+        }).join('') + '</div>'
+      : '';
+    return '<div class="board-stat-block">' +
+      '<div class="board-stat-row"><span>Board ' + b.board + ' &middot; ' + b.players + ' players, ' + b.lateArrivals + ' arriving 7:30</span>' +
+      '<span class="' + cls + '">' + label + '</span></div>' +
+      '<div class="board-stat-sub">Longest wait ' + b.longestWaitGames + ' game' + (b.longestWaitGames === 1 ? '' : 's') + '</div>' +
+      rulesLine +
+      '</div>';
+  }).join('');
+
+  return '<div class="result-box info">' +
+    '<div class="card-title" style="margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">Fairness check<button type="button" class="info-btn" onclick="openFairnessInfoModal()" aria-label="How this works">?</button></div>' +
+    '<div class="gen-verdict ' + verdictCls + '">' + verdict + '</div>' +
+    '<div class="stat-row"><span class="stat-label">Boards fully balanced</span><span>' + balancedCount + ' of ' + boards.length + '</span></div>' +
+    '<div class="stat-row"><span class="stat-label">Longest single wait</span><span>' + stats.longestWaitGames + ' games</span></div>' +
+    '<div class="stat-row"><span class="stat-label">Arrangements checked</span><span>' + (stats.arrangementsChecked || stats.trialsRun).toLocaleString() + '</span></div>' +
+    '<div style="margin-top:10px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px;">By board</div>' +
+    boardRows +
+    '</div>';
+}
+
+// Keeps the last fixture-generation result on screen across a page reload
+// or re-entering the PIN, not just within the same session -- cleared the
+// moment a NEW generation runs or the week advances, since a stale result
+// from last week has no business showing. Scoped to this browser only
+// (localStorage), which is fine here: this is the admin's own device, not
+// something that needs to sync across machines.
+function _renderGenResult(res) {
+  const lines = res.boards.map(b => '<li>Board ' + b.board + ': ' + b.matches + ' games</li>').join('');
+  return '<div class="result-box ok">✓ Week ' + (res.seasonWeek || res.week) + ' — ' + res.count + ' matches generated (' + res.mode + ').<ul>' + lines + '</ul></div>' + _renderStats(res.stats);
+}
+
+function generate(force) {
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating…';
+  google.script.run.withSuccessHandler(function(res) {
+    btn.disabled = false;
+    btn.textContent = 'Generate Fixtures';
+    const box = document.getElementById('genResult');
+    if (res.needsConfirm) {
+      document.getElementById('confirmText').textContent =
+        'Week ' + (res.seasonWeek || res.week) + ' fixtures already exist. Regenerate them? This deletes the current week\'s matches and any scores entered.';
+      document.getElementById('confirmModal').classList.add('open');
+      box.innerHTML = '';
+      return;
+    }
+    if (res.ok) {
+      box.innerHTML = _renderGenResult(res);
+      document.getElementById('fixStatus').textContent = 'Yes';
+      showToast('Fixtures generated ✓', 'ok');
+      loadAdmin(true);
+    } else {
+      box.innerHTML = '<div class="result-box err">' + esc(res.error || 'Unknown error') + '</div>';
+      showToast('Generation failed', 'err');
+    }
+  }).withFailureHandler(function(err) {
+    btn.disabled = false;
+    btn.textContent = 'Generate Fixtures';
+    showToast('Error: ' + (err.message || err), 'err');
+  }).generateFixturesWeb(selectedMode, !!force, currentPin);
+}
+
+function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('open'); }
+function confirmRegenerate() { closeConfirmModal(); generate(true); }
+
+// Testing-area "clear" actions are split into three independent choices
+// (scores / attendance / fixtures) instead of one bundled reset -- so a
+// single mistake (a bad score, a wrong attendance answer) doesn't force
+// redrawing the whole week's pairings to fix it. Sept 2026.
+function clearWeekScores() {
+  if (!confirm('Clear all scores for Week ' + currentSeasonWeek + '? The boards and pairings stay exactly as they are -- only the scores, averages, 180s, checkouts and quickest legs already entered are wiped so they can be re-entered. This can\'t be undone.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast('Week ' + res.seasonWeek + ' scores cleared', 'ok'); loadAdmin(); }
+    else { showToast('Error: ' + res.error, 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).clearWeekScoresWeb(currentPin);
+}
+function clearWeekAttendance() {
+  if (!confirm('Clear everyone\'s attendance answer for Week ' + currentSeasonWeek + '? Fixtures and scores are untouched. This can\'t be undone.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast('Week ' + res.seasonWeek + ' attendance cleared', 'ok'); loadAdmin(); }
+    else { showToast('Error: ' + res.error, 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).clearWeekAttendanceWeb(currentPin);
+}
+function clearWeekFixtures() {
+  if (!confirm('Delete all fixtures generated for Week ' + currentSeasonWeek + '? This removes the boards and pairings entirely -- any scores already entered go with them -- and you\'ll need to Generate Fixtures again. Attendance answers are untouched. This can\'t be undone.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast('Week ' + res.seasonWeek + ' fixtures cleared', 'ok'); loadAdmin(); }
+    else { showToast('Error: ' + res.error, 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).clearWeekFixturesWeb(currentPin);
+}
+
+function advanceWeek() {
+  if (!confirm('Advance to the next week? Update attendance first if needed.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast('Now on Week ' + (res.seasonWeek || res.week), 'ok'); loadAdmin(true); }
+    else { showToast('Error: ' + res.error, 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).advanceWeekWeb(currentPin);
+}
+
+// ── Attendance ─────────────────────────────────────────────────────
+const ATTENDANCE_STATUSES = ["6-6:30", "7-7:30", "NO"]; // real, selectable outcomes -- also what setMyAttendance/setAttendanceBulk accept
+// Dropdown options shown to the admin -- adds "Not Answered" (blank on the
+// sheet) as an explicit, pickable state distinct from "NO" (confirmed not
+// attending), so a non-reply is never mistaken for a decline.
+const ATTENDANCE_OPTIONS = [
+  { value: "",       label: "Not Answered"  },
+  { value: "6-6:30", label: "6-6:30pm"      },
+  { value: "7-7:30", label: "7-7:30pm"      },
+  { value: "NO",     label: "Not Attending" }
+];
+function attStatusClass(status) { return status === '' ? 'st-pending' : (status === 'NO' ? 'st-no' : 'st-yes'); }
+let rosterCache = [];
+let attDirty = {}; // row -> new status, only rows the admin actually changed
+
+function renderAttendance() {
+  document.getElementById('attWkNum').textContent = currentSeasonWeek;
+  attDirty = {};
+  attUnlocked = false;
+  const chk = document.getElementById('attUnlockChk');
+  if (chk) chk.checked = false;
+  applyAttLockUI();
+  const el = document.getElementById('attList');
+  el.innerHTML = '<div class="empty">Loading…</div>';
+  google.script.run.withSuccessHandler(function(roster) {
+    rosterCache = (roster || []).filter(function(p) { return !p.isPlaceholder && !p.archived; });
+    rosterCache.sort(function(a, b) { return a.name.localeCompare(b.name); }); // alphabetical -- easier to go down the list and mark attendance
+    if (!rosterCache.length) {
+      el.innerHTML = '<div class="empty">No players yet — add some from the Players section.</div>';
+      document.getElementById('attSummaryCard').style.display = 'none';
+      return;
+    }
+    renderAttSummary();
+    const locked = currentHasFixtures && !attUnlocked;
+    el.innerHTML = rosterCache.map(function(p) {
+      const opts = ATTENDANCE_OPTIONS.map(function(o) {
+        return '<option value="' + esc(o.value) + '"' + (o.value === p.status ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+      }).join('');
+      const cls = attStatusClass(p.status);
+      const rowCls = 'att-row' + (p.status === '' ? ' pending' : '');
+      return '<div class="' + rowCls + '"><span class="att-row-name">' + esc(p.name) + '</span>' +
+        '<select class="' + cls + '" data-row="' + p.row + '" onchange="onAttChange(this)"' + (locked ? ' disabled' : '') + '>' + opts + '</select></div>';
+    }).join('');
+  }).withFailureHandler(function(err) {
+    el.innerHTML = '<div class="empty">Failed to load: ' + esc(err.message || err) + '</div>';
+  }).getRoster();
+}
+// Fixtures already generated for the week lock the panel by default (mirrors
+// the player-side self-service lock in setMyAttendance) -- editing after that
+// point would silently desync attendance from fixtures already built off it.
+// The "Unlock to override" checkbox is an explicit admin escape hatch for the
+// rare case they do need to correct something after the fact.
+function applyAttLockUI() {
+  const banner = document.getElementById('attLockBanner');
+  const list = document.getElementById('attList');
+  const saveBtn = document.getElementById('attSaveBtn');
+  const locked = currentHasFixtures && !attUnlocked;
+  banner.style.display = currentHasFixtures ? 'block' : 'none';
+  list.classList.toggle('locked', locked);
+  saveBtn.disabled = locked;
+}
+function onAttUnlockToggle(chk) {
+  attUnlocked = chk.checked;
+  applyAttLockUI();
+  document.querySelectorAll('#attList select').forEach(function(sel) { sel.disabled = currentHasFixtures && !attUnlocked; });
+}
+// A board only comes out fully balanced with enough 6:30 starters to fill
+// the two 6:30-only games at the start of the night -- verified against
+// the fairness simulator at 4 per board (see _bestBoardOrder's comments in
+// Code.js). So a board of size S only has room for (S - 4) 7:30 arrivals
+// before it's structurally impossible to get a clean result, no matter how
+// the algorithm shuffles things. This mirrors that, splitting N attending
+// players across the same board count the generator will actually use, to
+// give a live heads-up while attendance is still being entered -- Sept
+// 2026 (Committee request).
+function _safeLateCapacity(nTotal) {
+  const boardCount = _boardCountForPlayersDisplay(nTotal);
+  if (!nTotal || !boardCount) return 0;
+  const base = Math.floor(nTotal / boardCount);
+  const remainder = nTotal % boardCount; // this many boards get one extra player
+  let safe = 0;
+  for (let b = 0; b < boardCount; b++) {
+    const size = base + (b < remainder ? 1 : 0);
+    safe += Math.max(0, size - 4);
+  }
+  return safe;
+}
+
+function renderAttSummary() {
+  const counts = { '6-6:30': 0, '7-7:30': 0, 'NO': 0, '': 0 };
+  rosterCache.forEach(function(p) {
+    const status = (attDirty[p.row] !== undefined) ? attDirty[p.row] : p.status;
+    counts[status] = (counts[status] || 0) + 1;
+  });
+  const card = document.getElementById('attSummaryCard');
+  card.style.display = 'block';
+  const attendingTotal = counts['6-6:30'] + counts['7-7:30'];
+  const safeLate = _safeLateCapacity(attendingTotal);
+  const remaining = safeLate - counts['7-7:30'];
+  let capacityMsg, capacityCls;
+  if (attendingTotal < 9) {
+    capacityMsg = null; // too few confirmed yet for the board split to mean anything
+  } else if (remaining > 0) {
+    capacityMsg = remaining + ' more can go 7:30 before boards start getting tight';
+    capacityCls = 'att-capacity-ok';
+  } else if (remaining === 0) {
+    capacityMsg = 'At the comfortable limit for 7:30 arrivals for tonight\'s numbers';
+    capacityCls = 'att-capacity-warn';
+  } else {
+    capacityMsg = (-remaining) + ' more 7:30' + (remaining === -1 ? '' : 's') + ' than boards can comfortably absorb — expect at least one uneven board';
+    capacityCls = 'att-capacity-over';
+  }
+  document.getElementById('attSummaryRows').innerHTML =
+    '<div class="att-summary-row"><span>6-6:30pm</span><span class="v">' + counts['6-6:30'] + '</span></div>' +
+    '<div class="att-summary-row"><span>7-7:30pm</span><span class="v">' + counts['7-7:30'] + '</span></div>' +
+    '<div class="att-summary-row"><span>Not Attending</span><span class="v">' + counts['NO'] + '</span></div>' +
+    '<div class="att-summary-row pending"><span>Not Yet Replied</span><span class="v">' + counts[''] + '</span></div>' +
+    (capacityMsg ? '<div class="att-capacity-note ' + capacityCls + '">' + capacityMsg + '</div>' : '');
+  const pendingNames = rosterCache.filter(function(p) { return p.status === ''; }).map(function(p) { return p.name; });
+  const chaseWrap = document.getElementById('attChaseWrap');
+  if (pendingNames.length) {
+    chaseWrap.style.display = 'block';
+    document.getElementById('attChaseBox').textContent = pendingNames.join(', ');
+  } else {
+    chaseWrap.style.display = 'none';
+  }
+}
+function copyChaseList() {
+  const box = document.getElementById('attChaseBox');
+  const text = box.textContent;
+  if (!text) return;
+  (navigator.clipboard && navigator.clipboard.writeText
+    ? navigator.clipboard.writeText(text)
+    : Promise.reject()
+  ).then(function() { showToast('Names copied ✓', 'ok'); })
+   .catch(function() { showToast('Couldn\'t copy — select the text manually', 'err'); });
+}
+function onAttChange(sel) {
+  const row = Number(sel.getAttribute('data-row'));
+  attDirty[row] = sel.value;
+  sel.className = attStatusClass(sel.value);
+  sel.closest('.att-row').classList.toggle('pending', sel.value === '');
+  renderAttSummary();
+}
+function saveAttendance() {
+  if (currentHasFixtures && !attUnlocked) { showToast('Attendance is locked — check "Unlock to override" first', 'err'); return; }
+  const updates = Object.keys(attDirty).map(function(row) { return { row: Number(row), status: attDirty[row] }; });
+  if (!updates.length) { showToast('No changes to save', 'err'); return; }
+  const btn = document.getElementById('attSaveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  google.script.run.withSuccessHandler(function(res) {
+    btn.disabled = false;
+    btn.textContent = 'Save Attendance';
+    if (res.ok) { showToast('Attendance saved ✓', 'ok'); attDirty = {}; }
+    else if (res.locked) { showToast(res.error || 'Attendance is locked', 'err'); applyAttLockUI(); }
+    else { showToast('Error: ' + (res.error || 'unknown'), 'err'); }
+  }).withFailureHandler(function(err) {
+    btn.disabled = false;
+    btn.textContent = 'Save Attendance';
+    showToast('Save failed — check connection', 'err');
+  }).setAttendanceBulk(updates, attUnlocked, currentPin);
+}
+
+// ── Players (add / remove) ────────────────────────────────────────
+function renderPlayers() {
+  const el = document.getElementById('playerList');
+  el.innerHTML = '<div class="empty">Loading…</div>';
+  google.script.run.withSuccessHandler(function(roster) {
+    rosterCache = (roster || []).filter(function(p) { return !p.isPlaceholder; });
+    if (!rosterCache.length) { el.innerHTML = '<div class="empty">No players yet.</div>'; return; }
+    el.innerHTML = rosterCache.map(function(p) {
+      const sub = p.played + ' game' + (p.played === 1 ? '' : 's') + ' played' + (p.nationality ? ' · ' + esc(p.nationality) : '');
+      const userTag = p.username ? '<div class="player-row-username">@' + esc(p.username) + '</div>' : '';
+      const nameEsc = p.name.replace(/'/g,"\\'");
+      const natEsc = (p.nationality || '').replace(/'/g,"\\'");
+      const _lk = !canDo('players') ? ' disabled data-locked="1"' : '';
+      return '<div class="player-row"><div class="player-row-info"><div class="player-row-name">' + esc(p.name) + '</div><div class="player-row-sub">' + sub + '</div>' + userTag + '</div>' +
+        '<div class="player-row-actions">' +
+        '<button class="player-row-edit"' + _lk + ' title="Edit country" onclick="openEditNatModal(' + p.row + ',\'' + nameEsc + '\',\'' + natEsc + '\')">Edit</button>' +
+        '<button class="player-row-archive"' + _lk + ' title="Archive — move them off the roster and attendance sheet, keep their history" onclick="archivePlayerAction(' + p.row + ',\'' + nameEsc + '\')">Archive</button>' +
+        '</div></div>';
+    }).join('');
+  }).withFailureHandler(function(err) {
+    el.innerHTML = '<div class="empty">Failed to load: ' + esc(err.message || err) + '</div>';
+  }).getRoster();
+}
+function renderArchivedPlayers() {
+  const el = document.getElementById('archivedPlayerList');
+  el.innerHTML = '<div class="empty">Loading…</div>';
+  google.script.run.withSuccessHandler(function(list) {
+    if (!list || !list.length) { el.innerHTML = '<div class="empty">No archived players.</div>'; return; }
+    el.innerHTML = list.map(function(p) {
+      const sub = p.nationality ? esc(p.nationality) : '';
+      const userTag = p.username ? '<div class="player-row-username">@' + esc(p.username) + '</div>' : '';
+      const nameEsc = p.name.replace(/'/g,"\\'");
+      const _lk = !canDo('players') ? ' disabled data-locked="1"' : '';
+      return '<div class="player-row"><div class="player-row-info"><div class="player-row-name">' + esc(p.name) + '</div>' + (sub ? '<div class="player-row-sub">' + sub + '</div>' : '') + userTag + '</div>' +
+        '<div class="player-row-actions">' +
+        '<button class="player-row-unarchive"' + _lk + ' title="Unarchive — bring them back onto the roster and attendance sheet" onclick="unarchivePlayerAction(' + p.row + ',\'' + nameEsc + '\')">Unarchive</button>' +
+        '</div></div>';
+    }).join('');
+  }).withFailureHandler(function(err) {
+    el.innerHTML = '<div class="empty">Failed to load: ' + esc(err.message || err) + '</div>';
+  }).getArchivedPlayers();
+}
+function submitAddPlayer() {
+  const name = document.getElementById('newPlayerName').value.trim();
+  const nat  = document.getElementById('newPlayerNat').value.trim();
+  if (!name) { showToast('Enter a name', 'err'); return; }
+  const btn = document.getElementById('addPlayerBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Adding…';
+  google.script.run.withSuccessHandler(function(res) {
+    btn.disabled = false;
+    btn.textContent = 'Add Player';
+    if (res.ok) {
+      showToast(name + ' added ✓ username: ' + (res.username || '–'), 'ok');
+      document.getElementById('newPlayerName').value = '';
+      document.getElementById('newPlayerNat').value = '';
+      renderPlayers();
+    } else { showToast(res.error || 'Failed to add player', 'err'); }
+  }).withFailureHandler(function(err) {
+    btn.disabled = false;
+    btn.textContent = 'Add Player';
+    showToast('Error: ' + (err.message || err), 'err');
+  }).addPlayer(name, nat, currentPin);
+}
+// Archive/unarchive. Archiving moves a player off the roster and off the
+// Attendance sheet entirely onto the Archived Players tab, freeing their
+// slot. Every result they're already part of in Fixtures_Results is
+// untouched and still shows up in Profile/H2H. Archived players can no
+// longer log into the app themselves (only active roster members can).
+function archivePlayerAction(row, name) {
+  if (!confirm('Archive ' + name + '? They will be moved off the roster and attendance sheet (their results stay intact), and will no longer be able to log into the app.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast(name + ' archived', 'ok'); renderPlayers(); renderArchivedPlayers(); }
+    else { showToast(res.error || 'Failed to archive player', 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).archivePlayer(row, currentPin);
+}
+function unarchivePlayerAction(row, name) {
+  if (!confirm('Unarchive ' + name + '? They will be added back onto the roster and attendance sheet.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast(name + ' unarchived', 'ok'); renderPlayers(); renderArchivedPlayers(); }
+    else { showToast(res.error || 'Failed to unarchive player', 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).unarchivePlayer(row, currentPin);
+}
+
+// Edit an existing player's country. Nationality could previously only be
+// set once, at Add Player time -- Dale: "I would also like to be able to
+// edit countries in the players section of the app too." Sept 2026.
+let editNatRow = null;
+function openEditNatModal(row, name, nat) {
+  editNatRow = row;
+  document.getElementById('editNatName').textContent = name;
+  document.getElementById('editNatInp').value = nat || '';
+  document.getElementById('editNatModal').classList.add('open');
+}
+function closeEditNatModal() {
+  document.getElementById('editNatModal').classList.remove('open');
+  editNatRow = null;
+}
+function submitEditNationality() {
+  if (!editNatRow) return;
+  const nat = document.getElementById('editNatInp').value.trim();
+  const btn = document.getElementById('editNatSaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  google.script.run.withSuccessHandler(function(res) {
+    btn.disabled = false;
+    btn.textContent = 'Save';
+    if (res.ok) { showToast('Country updated ✓', 'ok'); closeEditNatModal(); renderPlayers(); }
+    else { showToast(res.error || 'Failed to update country', 'err'); }
+  }).withFailureHandler(function(err) {
+    btn.disabled = false;
+    btn.textContent = 'Save';
+    showToast('Error: ' + (err.message || err), 'err');
+  }).updatePlayerNationality(editNatRow, nat, currentPin);
+}
+
+// ── PIN change ─────────────────────────────────────────────────────
+let pinModalRole = 'admin';
+function openPinModal(role) {
+  pinModalRole = role || 'admin';
+  const label = ROLE_LABELS[pinModalRole] || 'Admin';
+  document.getElementById('pinModalTitle').textContent = 'Change ' + label + ' PIN';
+  document.getElementById('newPinLabel').textContent = 'New ' + label + ' PIN (4 digits)';
+  // The "current PIN" field re-authorizes the CALLER, i.e. whoever is
+  // logged in right now (currentRole) -- not necessarily Admin, now that
+  // Committee/Viewer can be granted access to this same modal.
+  const callerLabel = ROLE_LABELS[currentRole] || 'Admin';
+  document.getElementById('curPinLabel').textContent = 'Current ' + callerLabel + ' PIN';
+  document.getElementById('pinModal').classList.add('open');
+}
+function closePinModal() {
+  document.getElementById('pinModal').classList.remove('open');
+  document.getElementById('curPinInp').value = '';
+  document.getElementById('newPinInp').value = '';
+}
+function submitPinChange() {
+  const cur = document.getElementById('curPinInp').value.trim();
+  const neu = document.getElementById('newPinInp').value.trim();
+  const label = ROLE_LABELS[pinModalRole] || 'Admin';
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast(label + ' PIN updated ✓', 'ok'); closePinModal(); }
+    else { showToast(res.error || 'Failed to update PIN', 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).setRolePin(cur, pinModalRole, neu);
+}
+
+// ── Committee Message (Home pane) ───────────────────────────────────
+function loadAnnouncement() {
+  google.script.run.withSuccessHandler(function(a) {
+    const box = document.getElementById('announceCurrent');
+    const sub = document.getElementById('msgTileSub');
+    const dot = document.getElementById('msgTileDot');
+    if (!a) {
+      box.style.display = 'none';
+      if (sub) sub.textContent = 'Post an update for players';
+      if (dot) dot.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    document.getElementById('announceCurrentText').textContent = a.message;
+    const when = a.postedAt ? new Date(a.postedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    document.getElementById('announceCurrentMeta').textContent = 'Posted by ' + a.postedBy + (when ? ' \u00b7 ' + when : '');
+    if (sub) {
+      const preview = a.message.length > 34 ? a.message.slice(0, 34).trim() + '\u2026' : a.message;
+      sub.textContent = 'Live: ' + preview;
+    }
+    if (dot) dot.style.display = 'inline-block';
+  }).withFailureHandler(function() {}).getAnnouncement();
+}
+function postAnnouncementClick() {
+  const msg  = document.getElementById('announceMsg').value.trim();
+  const name = document.getElementById('announceName').value.trim();
+  if (!msg) { showToast('Write a message first', 'err'); return; }
+  if (!name) { showToast('Enter your name', 'err'); return; }
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) {
+      showToast('Posted to home screen ✓', 'ok');
+      document.getElementById('announceMsg').value = '';
+      loadAnnouncement();
+    } else {
+      showToast(res.error || 'Failed to post', 'err');
+    }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).postAnnouncement(msg, name, currentPin);
+}
+function clearAnnouncementClick() {
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast('Message cleared ✓', 'ok'); loadAnnouncement(); }
+    else { showToast(res.error || 'Failed to clear', 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).postAnnouncement('', '', currentPin);
+}
+
+// ── Settings pane (fixture visibility + seasons) ───────────────────
+let showFixturesOn = true;
+function loadSettings() {
+  google.script.run.withSuccessHandler(function(s) {
+    showFixturesOn = !!s.showFixtures;
+    document.getElementById('showFixturesSwitch').classList.toggle('on', showFixturesOn);
+  }).withFailureHandler(function() {}).getAdminSettings();
+  loadSeasonsList();
+}
+function toggleShowFixtures() {
+  showFixturesOn = !showFixturesOn;
+  document.getElementById('showFixturesSwitch').classList.toggle('on', showFixturesOn);
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res.ok) showToast(res.error || 'Failed to save', 'err');
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).setShowFixtures(showFixturesOn, currentPin);
+}
+function loadSeasonsList() {
+  google.script.run.withSuccessHandler(function(list) {
+    const el = document.getElementById('seasonsList');
+    if (!list || !list.length) { el.innerHTML = '<div class="stat-row"><span class="v" style="color:var(--muted)">No seasons yet</span></div>'; return; }
+    el.innerHTML = list.map(function(s) {
+      const range = 'Week ' + s.startWeek + (s.endWeek ? (' – ' + s.endWeek) : ' – now');
+      const badge = s.current ? '<span class="season-row-badge">Current</span>' : '<span class="season-row-badge closed">Closed</span>';
+      return '<div class="season-row"><div><div class="season-row-name">' + esc(s.name) + '</div><div class="season-row-range">' + range + '</div></div>' + badge + '</div>';
+    }).join('');
+  }).withFailureHandler(function() {}).getSeasonsList();
+}
+function openStartSeasonModal() {
+  document.getElementById('closingSeasonInp').value = '';
+  document.getElementById('openingSeasonInp').value = '';
+  document.getElementById('startSeasonModal').classList.add('open');
+}
+function closeStartSeasonModal() { document.getElementById('startSeasonModal').classList.remove('open'); }
+function openFairnessInfoModal() { document.getElementById('fairnessInfoModal').classList.add('open'); }
+function closeFairnessInfoModal() { document.getElementById('fairnessInfoModal').classList.remove('open'); }
+function submitStartSeason() {
+  const closing = document.getElementById('closingSeasonInp').value.trim();
+  const opening = document.getElementById('openingSeasonInp').value.trim();
+  if (!closing || !opening) { showToast('Both names are required', 'err'); return; }
+  if (!confirm('Close out "' + closing + '" through this week and start "' + opening + '" from next week? This can\'t easily be undone.')) return;
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) { showToast('Season started ✓', 'ok'); closeStartSeasonModal(); loadSeasonsList(); }
+    else { showToast(res.error || 'Failed to start season', 'err'); }
+  }).withFailureHandler(function(err) { showToast('Error: ' + (err.message || err), 'err'); }).startNewSeason(closing, opening, currentPin);
+}
+
+// ── Score entry (boards / matches / entry) ────────────────────────
+function showBoards() {
+  showSubScreen('screenBoards');
+  renderBoardList();
+}
+function showMatches(boardNum) {
+  activeBoardNum = boardNum;
+  showSubScreen('screenMatches');
+  renderMatchList(boardNum);
+}
+function showEntry(match) {
+  activeMatch = match;
+  document.getElementById('ep1').textContent = match.p1;
+  document.getElementById('ep2').textContent = match.p2;
+  ['s1','s2','a1','a2','e1','e2','hc1','hc2','ql1','ql2'].forEach(f => {
+    document.getElementById('lbl-' + f).textContent = (f.endsWith('1')) ? match.p1 : match.p2;
+  });
+  const markerEl = document.getElementById('eMarker');
+  markerEl.innerHTML = match.marker ? 'Marker: <span class="mkname">' + esc(match.marker) + '</span>' : '';
+  const fields = ['s1','s2','a1','a2','e1','e2','hc1','hc2','ql1','ql2'];
+  const vals = [match.s1, match.s2, match.a1||'', match.a2||'', match.e1||'', match.e2||'', match.hc1||'', match.hc2||'', match.ql1||'', match.ql2||''];
+  fields.forEach((f, i) => {
+    const el = document.getElementById('inp-' + f);
+    el.value = (vals[i] != null && vals[i] !== 0 && vals[i] !== '') ? vals[i] : '';
+    el.classList.remove('error');
+  });
+  updateLegTotal();
+  document.getElementById('entryBack').onclick = function() { showMatches(activeBoardNum); };
+  ['inp-s1','inp-s2'].forEach(id => {
+    const old = document.getElementById(id);
+    const fresh = old.cloneNode(true);
+    old.parentNode.replaceChild(fresh, old);
+    fresh.addEventListener('input', updateLegTotal);
+  });
+  updateLegTotal();
+  showSubScreen('screenEntry');
+}
+function updateLegTotal() {
+  const raw1 = document.getElementById('inp-s1').value.trim();
+  const raw2 = document.getElementById('inp-s2').value.trim();
+  const tot = document.getElementById('legTotal');
+  if (raw1 === '' && raw2 === '') { tot.textContent = ''; tot.className = 'leg-total'; return; }
+  // A blank box reads as 0 for the live total too, so filling in just one
+  // side that already totals 3 shows as correct immediately.
+  const s1 = raw1 === '' ? 0 : parseInt(raw1);
+  const s2 = raw2 === '' ? 0 : parseInt(raw2);
+  if (!isNaN(s1) && !isNaN(s2)) {
+    const sum = s1 + s2;
+    tot.textContent = 'Total legs: ' + sum + (sum === 3 ? ' ✓' : ' — must be 3');
+    tot.className = 'leg-total ' + (sum === 3 ? 'ok' : 'err');
+  } else { tot.textContent = ''; tot.className = 'leg-total'; }
+}
+function renderBoardList() {
+  document.getElementById('boardListTitle').textContent = 'Select a board – Week ' + currentSeasonWeek;
+  const el = document.getElementById('boardList');
+  const boardMap = {};
+  allFixtures.forEach(m => { (boardMap[m.board] = boardMap[m.board] || []).push(m); });
+  const keys = Object.keys(boardMap).sort((a,b) => Number(a) - Number(b));
+  if (!keys.length) { el.innerHTML = '<div class="empty">No fixtures for Week ' + currentSeasonWeek + ' yet.</div>'; return; }
+  el.innerHTML = keys.map(bk => {
+    const matches = boardMap[bk];
+    const done = matches.filter(m => m.done).length;
+    const allDone = done === matches.length;
+    return '<button class="board-btn ' + (allDone?'done':'') + '" onclick="showMatches(' + bk + ')">' +
+      '<div><div class="board-title">Board ' + bk + '</div><div class="board-sub">' + matches.length + ' match' + (matches.length!==1?'es':'') + '</div></div>' +
+      '<div class="board-status ' + (allDone?'done':'pend') + '">' + (allDone ? '✓ Done' : done + '/' + matches.length) + '</div></button>';
+  }).join('');
+}
+function renderMatchList(boardNum) {
+  document.getElementById('matchBoardTitle').textContent = 'Board ' + boardNum;
+  const matches = allFixtures.filter(m => m.board === Number(boardNum));
+  boardMatches = matches;
+  const el = document.getElementById('matchList');
+  if (!matches.length) { el.innerHTML = '<div class="empty">No matches on this board.</div>'; return; }
+  el.innerHTML = matches.map((m, i) => {
+    const p1w = m.done && m.s1 > m.s2, p2w = m.done && m.s2 > m.s1;
+    const scoreH = m.done ? '<div class="match-score">' + m.s1 + ' – ' + m.s2 + '</div>' : '<div class="match-score pend">Tap to enter score</div>';
+    const avgsH = (m.done && (m.a1>0||m.a2>0)) ? '<div class="match-avgs">Avg: ' + (m.a1?m.a1.toFixed(1):'–') + ' / ' + (m.a2?m.a2.toFixed(1):'–') + '</div>' : '';
+    const mkH = m.marker ? '<div class="match-marker">Marker: <span class="mkname">' + esc(m.marker) + '</span></div>' : '';
+    return '<div class="match-card ' + (m.done?'done':'') + '" onclick="openEntry(' + i + ')"><div class="match-inner">' +
+      '<div class="match-players"><span class="' + (p1w?'winner':'') + '">' + esc(m.p1) + '</span><span class="match-vs">vs</span><span class="' + (p2w?'winner':'') + '">' + esc(m.p2) + '</span></div>' +
+      scoreH + avgsH + mkH + '</div></div>';
+  }).join('');
+}
+function openEntry(idx) { showEntry(boardMatches[idx]); }
+
+function saveScore() {
+  let s1 = document.getElementById('inp-s1').value.trim();
+  let s2 = document.getElementById('inp-s2').value.trim();
+
+  // If one box already reaches 3, the other is implicitly 0 -- no need to
+  // type "0" into an empty box.
+  if (s1 !== '' && s2 === '' && parseInt(s1) === 3) s2 = '0';
+  if (s2 !== '' && s1 === '' && parseInt(s2) === 3) s1 = '0';
+
+  if (s1 !== '' && s2 !== '') {
+    if (parseInt(s1) + parseInt(s2) !== 3) {
+      document.getElementById('inp-s1').classList.add('error');
+      document.getElementById('inp-s2').classList.add('error');
+      showToast('Leg scores must total 3', 'err');
+      return;
+    }
+  }
+  document.getElementById('inp-s1').classList.remove('error');
+  document.getElementById('inp-s2').classList.remove('error');
+  const payload = {
+    row: activeMatch.row, s1: s1, s2: s2,
+    a1: document.getElementById('inp-a1').value.trim() || '',
+    a2: document.getElementById('inp-a2').value.trim() || '',
+    e1: document.getElementById('inp-e1').value.trim() || '',
+    e2: document.getElementById('inp-e2').value.trim() || '',
+    hc1: document.getElementById('inp-hc1').value.trim() || '',
+    hc2: document.getElementById('inp-hc2').value.trim() || '',
+    ql1: document.getElementById('inp-ql1').value.trim() || '',
+    ql2: document.getElementById('inp-ql2').value.trim() || ''
+  };
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  google.script.run.withSuccessHandler(function(res) {
+    btn.disabled = false;
+    btn.textContent = 'Save Score';
+    if (res.ok) {
+      showToast('Saved ✓', 'ok');
+      activeMatch.s1 = s1 !== '' ? Number(s1) : null;
+      activeMatch.s2 = s2 !== '' ? Number(s2) : null;
+      activeMatch.a1 = payload.a1 !== '' ? Number(payload.a1) : 0;
+      activeMatch.a2 = payload.a2 !== '' ? Number(payload.a2) : 0;
+      activeMatch.done = (s1 !== '' && s2 !== '');
+      setTimeout(() => showMatches(activeBoardNum), 900);
+    } else { showToast('Error: ' + (res.error || 'unknown'), 'err'); }
+  }).withFailureHandler(function(err) {
+    btn.disabled = false;
+    btn.textContent = 'Save Score';
+    showToast('Save failed — check connection', 'err');
+  }).saveScore(payload, currentPin);
+}
+
+// ── Utils ──────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+boot();
+</script>
+</body>
+</html>

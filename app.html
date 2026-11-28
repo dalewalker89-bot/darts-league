@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en" data-swr="getData,getLoginDirectory,getAllKnownPlayerNames" data-prefetch="getData">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>Murrayfield Wanderers Darts League</title>
+<meta name="apple-mobile-web-app-title" content="Murrayfield Wanderers Darts League"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0b0c10"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="apple-touch-icon" href="icons/icon-180.png"/>
+<script src="config.js"></script>
+<script src="js/gas-bridge.js"></script>
+<script src="js/pwa.js" defer></script>
+<style>
+:root {
+  --bg:     #0a0b0f;
+  --card:   #14161d;
+  --card2:  #1b1e28;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --accent: #e0264f;
+  --gold:   #f0b429;
+  --green:  #2fbf71;
+  --red:    #ef4444;
+  --text:   #f2f3f6;
+  --muted:  #9aa1b2;
+  --blue:   #3fa9f5;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 24px -10px rgba(0,0,0,.55);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  min-height: 100%; background: var(--bg); color: var(--text);
+  font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+}
+.icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.hdr {
+  background: #0e1015; border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 1px 0 rgba(225,29,72,0.5);
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 60; gap: 10px;
+}
+.hdr-title { font-family: 'Barlow Condensed', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.2px; text-transform: uppercase; line-height: 1.2; }
+.hdr-title span { display: block; }
+.hdr-title span { color: var(--accent); }
+.hdr-right { display: flex; align-items: center; gap: 14px; }
+.week-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .3px; color: var(--gold);
+  background: rgba(240,180,41,0.1); border: 1px solid rgba(240,180,41,0.28);
+  border-radius: 6px; padding: 3px 9px; white-space: nowrap;
+}
+.switch-btn { font-size: 18px; color: var(--muted); background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; text-decoration: none; transition: color .15s; }
+/* #navCalendar specifically starts hidden (same reasoning as .bottomnav
+   above) -- the id selector outranks .switch-btn's display:flex. */
+#navCalendar { display: none; }
+#navCalendar.visible { display: flex; }
+.switch-btn:active { color: var(--text); }
+.switch-btn-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+
+.screen { display: none; padding: 14px; max-width: 520px; margin: 0 auto; }
+.screen.active { display: block; opacity: 1; transition: opacity 75ms ease-out; }
+/* Two-phase fade (out then in) driven by showScreen() -- avoids a true
+   overlapping crossfade, which would need every screen absolutely
+   positioned on top of each other and risks a layout/scroll jump since
+   screens vary in height. ~150ms total, matches a native app's tab feel
+   without a rewrite. Sept 2026. */
+.screen.active.screen-out { opacity: 0; }
+.screen.active.screen-in { opacity: 0; transition: none; }
+
+.loading-wrap, .error-wrap { padding: 60px 16px; text-align: center; }
+.loading-icon, .error-icon { font-size: 40px; margin-bottom: 12px; }
+.loading-icon { animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--muted); font-size: 14px; }
+.error-text { color: var(--accent); font-size: 14px; margin-bottom: 16px; }
+.retry-btn { padding: 10px 24px; border-radius: 8px; border: 1px solid rgba(225,29,72,0.4); background: rgba(225,29,72,0.1); color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* Identity screen */
+.id-wrap { padding-top: 40px; text-align: center; }
+.id-logo { font-size: 46px; margin-bottom: 10px; perspective: 500px; }
+.id-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.id-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.id-search {
+  width: 100%; padding: 13px 14px; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 15px; margin-bottom: 10px;
+}
+.id-search:focus { outline: none; border-color: var(--gold); }
+.id-list { max-height: 320px; overflow-y: auto; text-align: left; }
+.id-option {
+  padding: 12px 14px; border-radius: 8px; margin-bottom: 6px; background: var(--card);
+  border: 1px solid var(--border); cursor: pointer; font-size: 14px; font-weight: 600;
+}
+.id-option:active { background: var(--card2); }
+.id-error { color: var(--accent); font-size: 12.5px; margin: -2px 0 12px; min-height: 16px; text-align: left; }
+.id-login-btn {
+  width: 100%; padding: 13px 14px; border-radius: 10px; border: none;
+  background: var(--gold); color: #17181d; font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.id-login-btn:active { opacity: 0.85; }
+.id-login-btn:disabled { opacity: 0.5; }
+.id-help { font-size: 12.5px; color: var(--muted); margin-top: 16px; }
+
+/* Sign-in entrance animation -- badge flips in, then title/sub/search/
+   button/help settle in underneath. Replayed each time this screen is
+   shown (first boot, or after "switch identity"), not just once ever --
+   see playIdentityIntro() / showScreen(). Sept 2026. */
+.id-wrap .id-logo svg { opacity: 0; transform: rotateY(180deg); }
+.id-wrap.id-intro-play .id-logo svg { animation: idBadgeFlip 0.7s cubic-bezier(.3,1.4,.5,1) 0.1s forwards; }
+.id-wrap .id-title, .id-wrap .id-sub, .id-wrap .id-search, .id-wrap .id-login-btn, .id-wrap .id-help {
+  opacity: 0;
+}
+.id-wrap.id-intro-play .id-title     { animation: idFadeUp 0.4s ease 0.55s forwards; }
+.id-wrap.id-intro-play .id-sub       { animation: idFadeUp 0.4s ease 0.65s forwards; }
+.id-wrap.id-intro-play .id-search    { animation: idFadeUp 0.4s ease 0.75s forwards; }
+.id-wrap.id-intro-play .id-login-btn { animation: idFadeUp 0.4s ease 0.82s forwards; }
+.id-wrap.id-intro-play .id-help      { animation: idFadeUp 0.4s ease 0.89s forwards; }
+@keyframes idBadgeFlip { 0% { opacity: 0; transform: rotateY(180deg) scale(0.7); } 60% { opacity: 1; } 100% { opacity: 1; transform: rotateY(0deg) scale(1); } }
+@keyframes idFadeUp { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+.install-card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 34px 14px 14px; margin-top: 18px; text-align: left; }
+.install-close { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border: none; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.install-close:active { color: var(--text); }
+.install-icon { margin-bottom: 6px; }
+.install-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+.install-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+.install-steps { font-size: 12.5px; color: var(--text); line-height: 1.6; }
+.install-steps b { color: var(--gold); }
+.install-btn { margin-top: 8px; padding: 9px 16px; border-radius: 8px; border: none; background: var(--gold); color: #17181d; font-size: 13px; font-weight: 800; cursor: pointer; }
+.install-btn:active { opacity: .85; }
+
+/* Bottom nav */
+.bottomnav {
+  position: fixed; bottom: 0; left: 0; right: 0; background: #0e1015; border-top: 1px solid var(--border-strong);
+  /* Hidden until updateChromeVisibility() explicitly shows it -- never
+     visible-by-default, so there's no flash of the nav on first paint
+     before boot() finishes its first showScreen() call (Dale, Oct 2026:
+     "the bottom bar appearing before on the login screen"). */
+  display: none; z-index: 60; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+}
+.bottomnav.visible { display: flex; }
+.navbtn { flex: 1; text-align: center; padding: 10px 4px 8px; color: var(--muted); font-size: 10.5px; font-weight: 600;
+  font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.6px; cursor: pointer;
+  transition: color .15s; position: relative;
+}
+.navbtn .navicon { font-size: 19px; display: block; margin-bottom: 3px; }
+.navbtn.active { color: var(--gold); }
+.navbtn.active::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 22px; height: 2px; background: var(--gold); border-radius: 0 0 2px 2px;
+}
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); margin-bottom: 10px; }
+
+/* Table (mobile) */
+.tbl-wrap { overflow-x: auto; }
+table.ltbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.ltbl th { text-align: center; color: var(--muted); font-size: 10px; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.ltbl td { text-align: center; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+table.ltbl td.name { text-align: left; font-weight: 700; cursor: pointer; }
+.pos-medal { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-weight: 800; font-size: 11px; }
+.m1 { background: linear-gradient(135deg,#f5c518,#c9971a); color: #1a1200; }
+.m2 { background: linear-gradient(135deg,#d8d8d8,#a3a3a3); color: #1a1a1a; }
+.m3 { background: linear-gradient(135deg,#cd7f32,#9c5a1f); color: #1a0f00; }
+.pts-pill { background: rgba(245,197,24,0.15); color: var(--gold); font-weight: 800; border-radius: 6px; padding: 2px 6px; }
+.self-row { background: rgba(56,189,248,0.08); }
+/* League Table: Simple / Detailed / Form view switcher -- Sept 2026. */
+.tbl-form-dots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.tbl-form-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; }
+.tbl-form-dot.w { background: rgba(34,197,94,0.22); color: var(--green); }
+.tbl-form-dot.l { background: rgba(239,68,68,0.22); color: var(--red); }
+.tbl-streak { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 12px; padding: 2px 7px; border-radius: 6px; }
+.tbl-streak.w { background: rgba(34,197,94,0.15); color: var(--green); }
+.tbl-streak.l { background: rgba(239,68,68,0.15); color: var(--red); }
+
+/* Fixtures */
+.fx-filter { display: flex; gap: 8px; margin-bottom: 12px; }
+.fx-filter-btn { flex: 1; padding: 9px; text-align: center; border-radius: 8px; font-size: 12.5px; font-weight: 700; background: var(--card2); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+.fx-filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.season-pills { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.season-pill { flex: 0 0 auto; padding: 8px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 700; background: var(--card2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: pointer; }
+.season-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.hero {
+  position: relative; overflow: hidden; border-radius: 16px; padding: 16px 15px 14px;
+  background: linear-gradient(150deg, var(--card2) 0%, var(--card) 70%);
+  border: 1px solid var(--border); margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.hero::after {
+  content: ''; position: absolute; top: -60px; right: -60px; width: 170px; height: 170px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(240,180,41,0.15), transparent 70%); pointer-events: none;
+}
+.hero-top { display: flex; align-items: center; gap: 12px; position: relative; }
+.hero-top.has-stats { margin-bottom: 14px; }
+.home-avatar { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.home-identity-text { min-width: 0; }
+.home-greeting { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+.hero-stats { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; position: relative; }
+.hero-pos { text-align: center; padding-right: 14px; border-right: 1px solid rgba(255,255,255,0.1); }
+.hero-pos .num { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 900; line-height: .85; color: var(--gold); white-space: nowrap; }
+.hero-pos .lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+.hero-mini { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+.hero-mini-box { text-align: center; }
+.hero-mini-box .v { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; }
+.hero-mini-box .l { font-size: 8.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-top: 1px; }
+.card-title .see-all { color: var(--gold); font-size: 11px; font-weight: 700; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.next-up-line { display: flex; align-items: center; gap: 12px; padding: 4px 2px; cursor: pointer; }
+.next-up-line .nu-icon { font-size: 24px; flex-shrink: 0; line-height: 1; }
+.next-up-line .nu-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.next-up-line .nu-label { font-weight: 700; font-size: 14.5px; color: var(--text); }
+.next-up-line .nu-when { font-size: 12px; color: var(--gold); font-weight: 600; }
+.next-up-line .nu-arrow { color: var(--muted); font-size: 20px; flex-shrink: 0; }
+.next-up-line:not(.has-next) .nu-when { color: var(--muted); }
+.home-match-card { background: linear-gradient(150deg, var(--card2) 0%, var(--card) 70%); border: 1px solid var(--border-strong); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.home-match-top { display: flex; align-items: center; gap: 12px; }
+.home-match-date { flex-shrink: 0; background: rgba(240,180,41,0.12); border: 1px solid rgba(240,180,41,0.3); border-radius: 11px; padding: 8px 11px; text-align: center; min-width: 50px; }
+.home-match-date .d { font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 800; line-height: 1; color: var(--gold); }
+.home-match-date .m { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; font-weight: 700; }
+.home-match-info { min-width: 0; flex: 1; }
+.home-match-info .t { font-weight: 700; font-size: 14.5px; }
+.home-match-info .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.home-match-badges { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.home-match-badge { font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 7px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .3px; text-transform: uppercase; }
+.mb-board  { background: rgba(63,169,245,0.14); color: var(--blue); }
+.mb-arrive { background: rgba(47,191,113,0.14); color: var(--green); }
+.mb-pending { background: rgba(240,180,41,0.14); color: var(--gold); }
+.mb-no { background: rgba(239,68,68,0.14); color: var(--red); }
+.home-username { font-size: 11.5px; color: var(--muted); }
+.home-att-current { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.home-att-current-label { font-size: 12.5px; color: var(--muted); }
+.home-att-current-val { font-size: 15px; font-weight: 800; }
+.home-att-current-val.st-no { color: var(--muted); }
+.home-att-current-val.st-yes { color: var(--green); }
+.home-att-current-val.st-pending { color: var(--gold); }
+
+.announce-text { font-size: 14px; font-weight: 600; line-height: 1.45; white-space: pre-wrap; }
+.announce-meta { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.att-pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.att-pill { flex: 1 1 auto; padding: 9px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; background: var(--card2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; cursor: pointer; text-align: center; }
+.att-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.att-pill.active.st-no { background: var(--muted); border-color: var(--muted); }
+.att-pill.locked { cursor: default; opacity: .45; }
+.att-pill.locked.active { opacity: .8; }
+.home-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+.home-att-card.needs-reply { border-left: 3px solid var(--gold); }
+.board-group { margin-bottom: 16px; }
+.board-hdr { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.match-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.match-row.mine { border-color: rgba(245,197,24,0.5); }
+.match-top {
+  display: grid; grid-template-columns: 1fr 58px 1fr; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 700;
+}
+.match-top .win { color: var(--green); }
+.match-top .pn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.match-top .pn-r { text-align: right; }
+.match-score2 { display: block; text-align: center; font-size: 15px; font-weight: 800; color: var(--gold); }
+.match-score2.pend { font-size: 11px; color: var(--muted); font-weight: 400; font-style: italic; }
+.match-meta2 { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.match-time { color: var(--gold); font-weight: 700; }
+
+/* Profile */
+.profile-search { width: 100%; padding: 11px 12px; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; margin-bottom: 12px; }
+.profile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.profile-name { font-size: 19px; font-weight: 800; }
+.profile-pos { font-size: 12px; color: var(--muted); }
+.stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.stat-box { background: var(--card2); border-radius: 10px; padding: 10px 6px; text-align: center; }
+.stat-box .sv { font-size: 17px; font-weight: 800; color: var(--gold); }
+.stat-box .sl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-top: 2px; }
+/* Stats screen: Overview/History split -- the primary standing (points,
+   W-L, avg) gets more visual weight than supplementary numbers, instead of
+   7 stat boxes all reading as equally important. Sept 2026, "lot of good
+   stats but looks cluttered". */
+.seg { display: flex; background: var(--card2); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+.seg-btn { flex: 1; text-align: center; padding: 8px 0; border-radius: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); cursor: pointer; user-select: none; }
+.seg-btn.active { background: linear-gradient(135deg, var(--accent), #a80f38); color: #fff; }
+.stat-primary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+.sp-box { text-align: center; background: var(--card2); border-radius: 12px; padding: 12px 6px; }
+.sp-box .v { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 22px; color: var(--gold); line-height: 1; }
+.sp-box .l { font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+.stat-secondary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.ss-box { text-align: center; background: var(--card2); border-radius: 12px; padding: 12px 6px; }
+.ss-box .v { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; color: var(--text); }
+.ss-box .l { font-size: 7.8px; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); margin-top: 2px; }
+.form-row { display: flex; gap: 6px; margin-bottom: 14px; }
+.form-dot2 { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+.form-dot2.w { background: rgba(34,197,94,0.2); color: var(--green); }
+.form-dot2.l { background: rgba(239,68,68,0.2); color: var(--red); }
+.sparkline { width: 100%; height: 56px; }
+.trend-wrap { margin-bottom: 14px; }
+.trend-chart { height: 76px; cursor: pointer; touch-action: manipulation; }
+.tp-hit { fill: transparent; }
+.tp-dot { fill: var(--gold); stroke: var(--card); stroke-width: 1.5; pointer-events: none; }
+.tp-dot-180 { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; pointer-events: none; }
+.tp-dot.tp-active, .tp-dot-180.tp-active { stroke: var(--text); stroke-width: 2; }
+.trend-detail {
+  margin-top: 8px; padding: 10px 12px; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 12.5px; color: var(--muted); display: flex; align-items: center;
+  justify-content: space-between; gap: 8px; min-height: 20px;
+}
+.trend-detail .td-main { color: var(--text); font-weight: 700; }
+.trend-detail .td-180 { color: var(--accent); font-weight: 800; white-space: nowrap; }
+.trend-legend { display: flex; align-items: center; gap: 14px; font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+.trend-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.trend-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.trend-legend i.gold { background: var(--gold); }
+.trend-legend i.acc { background: var(--accent); }
+/* Average-trend line draws itself in left-to-right; each point pops in as
+   the line reaches it, so the trend reads as progress over time rather
+   than a static image dropped on screen. Dale, Oct 2026: "animation of
+   average trend on stats so its over time." */
+.trend-line-anim { animation: trendDraw 900ms ease-out forwards; }
+@keyframes trendDraw { to { stroke-dashoffset: 0; } }
+.tp-anim { opacity: 0; transform-box: fill-box; transform-origin: center; animation: trendDotIn 240ms ease-out forwards; }
+@keyframes trendDotIn { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .trend-line-anim { animation: none; stroke-dashoffset: 0; }
+  .tp-anim { animation: none; opacity: 1; transform: none; }
+}
+.gamelog-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.gamelog-item:last-child { border-bottom: none; }
+.gamelog-opp { font-weight: 600; }
+.gamelog-score { font-weight: 800; color: var(--gold); }
+.gamelog-wl { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
+.gamelog-wl.w { background: rgba(34,197,94,0.18); color: var(--green); }
+.gamelog-wl.l { background: rgba(239,68,68,0.18); color: var(--red); }
+.season-group { margin-bottom: 2px; }
+.season-group summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--gold); border-bottom: 1px solid var(--border); }
+.season-group summary::-webkit-details-marker { display: none; }
+.season-group summary::marker { content: ''; }
+.season-group .sg-arrow { transition: transform .15s; font-size: 11px; color: var(--muted); }
+.season-group[open] .sg-arrow { transform: rotate(90deg); }
+.profile-archived-note { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.szn-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+.szn-row:last-child { border-bottom: none; }
+.szn-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.szn-current-tag { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: #17181d; background: var(--gold); border-radius: 5px; padding: 2px 5px; flex-shrink: 0; }
+.szn-stats { display: flex; gap: 14px; flex-shrink: 0; }
+.szn-stat { text-align: center; min-width: 32px; }
+.szn-stat .v { font-size: 13px; font-weight: 800; color: var(--gold); display: block; white-space: nowrap; }
+.szn-stat .l { font-size: 8.5px; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); }
+.lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.lb-row:last-child { border-bottom: none; }
+.lb-rank { font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-size: 15px; color: var(--muted); width: 18px; flex-shrink: 0; text-align: center; }
+.lb-row:first-child .lb-rank { color: var(--gold); }
+.lb-name { font-weight: 700; font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.lb-val { font-weight: 800; font-size: 14px; color: var(--gold); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.lb-empty { color: var(--muted); font-size: 12.5px; padding: 8px 0; }
+.szn-insight { background: var(--card2); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
+.szn-insight-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+
+/* H2H */
+.h2h-pickers { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.h2h-pickers select {
+  flex: 1; min-width: 0; height: 42px; padding: 0 28px 0 12px; background: var(--card2);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+  font-family: inherit; font-size: 13px; line-height: 42px;
+  -webkit-appearance: none; appearance: none; box-sizing: border-box;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa1b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 16px;
+}
+.h2h-vs { font-weight: 800; color: var(--muted); flex-shrink: 0; line-height: 42px; }
+.h2h-pickers select:disabled { opacity: .5; }
+.h2h-score-big { text-align: center; font-size: 30px; font-weight: 900; margin: 6px 0 14px; }
+.h2h-score-big .a { color: var(--blue); }
+.h2h-score-big .b { color: var(--accent); }
+.h2h-meeting { background: var(--card2); border-radius: 8px; padding: 10px 12px; margin-bottom: 7px; font-size: 12.5px; border-left: 3px solid var(--border); }
+.h2h-meeting.a-win { border-left-color: var(--blue); }
+.h2h-meeting.b-win { border-left-color: var(--accent); }
+.h2h-meeting-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
+.h2h-meeting-stats-mini { display: flex; gap: 4px; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); }
+.h2h-mini-stat { flex: 1; text-align: center; }
+.h2h-mini-label { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin-bottom: 3px; }
+.h2h-mini-vals { display: flex; justify-content: center; gap: 7px; font-size: 11.5px; font-weight: 800; }
+.h2h-mini-vals .a { color: var(--blue); }
+.h2h-mini-vals .b { color: var(--accent); }
+.h2h-divider { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 14px; }
+.h2h-history-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--text); }
+.h2h-history-toggle:hover { background: var(--panel2); }
+.h2h-history-chevron { color: var(--muted); font-size: 11px; }
+.h2h-history-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.h2h-tape-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+.h2h-tape-row:last-child { border-bottom: none; }
+.h2h-tape-val { font-weight: 800; font-size: 14px; min-width: 60px; color: var(--text); }
+.h2h-tape-val.left { text-align: left; }
+.h2h-tape-val.right { text-align: right; }
+.h2h-tape-val.better { color: var(--green); }
+.tape-colhead { font-size: 10px !important; text-transform: uppercase; letter-spacing: .4px; color: var(--muted) !important; font-weight: 700 !important; }
+.h2h-tape-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); text-align: center; flex: 1; }
+.h2h-tape-form { display: inline-flex; gap: 2px; vertical-align: middle; }
+.h2h-tape-form .fdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.h2h-tape-form .fw { background: var(--green); }
+.h2h-tape-form .fl { background: var(--accent); }
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px; }
+
+/* Calendar */
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cal-nav-btn {
+  width: 34px; height: 34px; border-radius: 8px; background: var(--card2); border: 1px solid var(--border);
+  color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cal-nav-btn .icon { width: 15px; height: 15px; }
+.cal-month-label { font-family: "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 800; cursor: pointer; }
+.cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: .4px; margin-bottom: 4px; text-transform: uppercase; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 5px; margin-bottom: 14px; }
+.cal-cell {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative;
+  font-size: 13px; font-weight: 700; border-radius: 10px; color: var(--text); background: var(--card2);
+}
+.cal-cell.pad { color: var(--muted); opacity: .3; background: transparent; }
+/* Redesigned Sept 2026 ("calendar is too cluttered") -- a marked day used
+   to get a full tinted background AND a corner emoji AND (if today or
+   selected) a ring, up to 4 stacked signals on one cell. Now it's one
+   small dot; which category only matters once you tap in to cal-detail. */
+.cal-cell.today { background: var(--gold); color: #1a1200; }
+.cal-cell.has-event { cursor: pointer; }
+.cal-dot { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; }
+.cal-cell.today .cal-dot { background: #1a1200 !important; opacity: .6; }
+.dot-gw        { background: var(--gold); }
+.dot-other     { background: #3fa9f5; }
+.dot-finals    { background: var(--accent); }
+.dot-quiz      { background: #3fa9f5; }
+.dot-christmas { background: #4ade80; }
+.dot-meeting   { background: #c084fc; }
+.dot-deadline  { background: #f97316; }
+.dot-majors    { background: #facc15; }
+.cal-cell.selected:not(.today) { box-shadow: inset 0 0 0 1.5px var(--text); }
+.cal-cell.today.selected { box-shadow: inset 0 0 0 1.5px var(--gold), inset 0 0 0 3px rgba(255,255,255,0.6); }
+/* One slim scrollable row instead of a two-row chip wrap -- the grid dots
+   already carry the colour, this is just a reference key. */
+.cal-legend { display: flex; align-items: center; gap: 13px; font-size: 10.5px; color: var(--muted); margin-bottom: 14px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+.cal-legend .chip { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.cal-legend .chip .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.cal-detail { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 14px; }
+.cal-detail .cd-date { font-weight: 800; margin-bottom: 4px; }
+.cal-detail .cd-empty { color: var(--muted); }
+.cal-detail .cd-event { display: flex; align-items: center; gap: 7px; padding: 3px 0; }
+.cal-detail .cd-event-icon { font-size: 14px; flex-shrink: 0; }
+.upcoming-list { display: flex; flex-direction: column; gap: 8px; }
+.up-item { display: flex; align-items: center; gap: 11px; background: var(--card2); border-radius: 11px; padding: 9px 11px; }
+.up-item .up-date { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 13px; background: var(--card); border-radius: 8px; padding: 5px 8px; text-align: center; min-width: 42px; flex-shrink: 0; }
+.up-item .up-date .dd { font-size: 15px; line-height: 1; }
+.up-item .up-date .mm { font-size: 8px; color: var(--muted); text-transform: uppercase; }
+.up-item .up-emoji { font-size: 15px; flex-shrink: 0; }
+.up-item .up-text { font-size: 12.5px; font-weight: 600; }
+.upcoming-empty { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-title">MURRAYFIELD WANDERERS<span>DARTS LEAGUE</span></div>
+  <div class="hdr-right">
+    <div class="week-badge" id="weekBadge">Week –</div>
+    <button class="switch-btn" id="navCalendar" onclick="switchView('calendar')" title="Calendar">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+    </button>
+    <button class="switch-btn" onclick="switchIdentity()" title="Switch player">
+      <svg class="icon" viewBox="0 0 24 24"><polyline points="7 3 3 7 7 11"/><line x1="3" y1="7" x2="21" y2="7"/><polyline points="17 13 21 17 17 21"/><line x1="21" y1="17" x2="3" y2="17"/></svg>
+    </button>
+    <a class="switch-btn" href="admin.html" title="Admin">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5l-8-3z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <span class="switch-btn-label">Admin</span>
+    </a>
+  </div>
+</div>
+
+<div class="screen active" id="screenLoading">
+  <div class="loading-wrap"><div class="loading-icon"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px;stroke-width:1.5;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></div><div class="loading-text">Loading…</div></div>
+</div>
+
+<div class="screen" id="screenError">
+  <div class="error-wrap">
+    <div class="error-icon"><svg class="icon" viewBox="0 0 24 24" style="width:40px;height:40px;stroke-width:1.5;"><path d="M12 3 2 20h20L12 3z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/></svg></div>
+    <div class="error-text" id="errorMsg">Something went wrong.</div>
+    <button class="retry-btn" onclick="location.reload()">Retry</button>
+  </div>
+</div>
+
+<div class="screen" id="screenIdentity">
+  <div class="id-wrap" id="idWrap">
+    <div class="id-logo">
+      <svg viewBox="0 0 200 230" style="width:104px;height:120px;display:block;margin:0 auto;">
+        <defs><clipPath id="idLogoClip"><ellipse cx="100" cy="95" rx="92" ry="68"/></clipPath></defs>
+        <ellipse cx="100" cy="95" rx="96" ry="72" fill="#050608"/>
+        <ellipse cx="100" cy="95" rx="92" ry="68" fill="#1c2d7a"/>
+        <g clip-path="url(#idLogoClip)">
+          <line x1="-10" y1="0" x2="210" y2="190" stroke="#f5f6fa" stroke-width="28"/>
+          <line x1="210" y1="0" x2="-10" y2="190" stroke="#f5f6fa" stroke-width="28"/>
+        </g>
+        <ellipse cx="100" cy="95" rx="92" ry="68" fill="none" stroke="#050608" stroke-width="4"/>
+        <rect x="64" y="54" width="72" height="80" rx="6" fill="#0b0d12" stroke="#f5f6fa" stroke-width="3"/>
+        <polygon points="72,128 72,96 80,96 80,88 88,88 88,96 96,96 96,78 104,78 104,96 112,96 112,88 120,88 120,96 128,96 128,128" fill="#e0264f"/>
+        <polygon points="80,88 80,80 88,84" fill="#f0b429"/>
+        <polygon points="96,78 96,68 106,72.5" fill="#f0b429"/>
+        <polygon points="112,88 112,80 120,84" fill="#f0b429"/>
+        <rect x="94" y="112" width="12" height="16" fill="#0b0d12"/>
+        <circle cx="124" cy="118" r="13" fill="#e0264f" stroke="#0b0d12" stroke-width="2"/>
+        <circle cx="124" cy="118" r="8.5" fill="#f5f6fa"/>
+        <circle cx="124" cy="118" r="4" fill="#e0264f"/>
+        <rect x="30" y="150" width="140" height="30" rx="5" fill="#f0b429" stroke="#050608" stroke-width="3"/>
+        <text x="100" y="171" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="900" font-size="20" letter-spacing="4" fill="#0b0d12">MWDL</text>
+      </svg>
+    </div>
+    <div class="id-title">Sign in</div>
+    <div class="id-sub">Enter your username to see your fixtures &amp; stats</div>
+    <input class="id-search" id="idSearch" placeholder="Username" autocapitalize="off" autocomplete="off" oninput="clearLoginError()" onkeydown="if(event.key==='Enter'){event.preventDefault();submitLogin();}"/>
+    <div class="id-error" id="idError"></div>
+    <button class="id-login-btn" id="idLoginBtn" onclick="submitLogin()">Continue</button>
+    <div class="id-help">Don’t know your username? Contact the Committee.</div>
+    <div class="install-card" id="installPrompt" style="display:none">
+      <button class="install-close" onclick="dismissInstallPrompt()" aria-label="Dismiss">&times;</button>
+      <div class="install-icon"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;stroke-width:1.6;color:var(--gold);"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
+      <div class="install-title">Stay signed in</div>
+      <div class="install-sub" id="installSub"></div>
+      <div class="install-steps" id="installSteps"></div>
+      <button class="install-btn" id="installBtn" style="display:none" onclick="triggerInstall()">Install App</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screenHome">
+  <!-- Hero: identity + at-a-glance league position/record, one card instead
+       of scattering the same information across a name row and a separate
+       stat-grid card below the fold. Sept 2026, "easy to see the overview". -->
+  <div class="hero" id="homeHero">
+    <div class="hero-top" id="homeHeroTop">
+      <div class="home-avatar" id="homeAvatar"><svg viewBox="0 0 200 190" style="width:100%;height:100%;display:block;"><defs><clipPath id="homeAvatarClip"><circle cx="100" cy="95" r="92"/></clipPath></defs><g clip-path="url(#homeAvatarClip)"><ellipse cx="100" cy="95" rx="96" ry="96" fill="#050608"/><ellipse cx="100" cy="95" rx="92" ry="92" fill="#1c2d7a"/><line x1="-10" y1="0" x2="210" y2="190" stroke="#f5f6fa" stroke-width="26"/><line x1="210" y1="0" x2="-10" y2="190" stroke="#f5f6fa" stroke-width="26"/><rect x="64" y="54" width="72" height="80" rx="6" fill="#0b0d12" stroke="#f5f6fa" stroke-width="3"/><polygon points="72,128 72,96 80,96 80,88 88,88 88,96 96,96 96,78 104,78 104,96 112,96 112,88 120,88 120,96 128,96 128,128" fill="#e0264f"/><polygon points="80,88 80,80 88,84" fill="#f0b429"/><polygon points="96,78 96,68 106,72.5" fill="#f0b429"/><polygon points="112,88 112,80 120,84" fill="#f0b429"/><rect x="94" y="112" width="12" height="16" fill="#0b0d12"/><circle cx="124" cy="118" r="13" fill="#e0264f" stroke="#0b0d12" stroke-width="2"/><circle cx="124" cy="118" r="8.5" fill="#f5f6fa"/><circle cx="124" cy="118" r="4" fill="#e0264f"/></g></svg></div>
+      <div class="home-identity-text">
+        <div class="home-greeting" id="homeGreeting">Hey</div>
+        <div class="home-username" id="homeUsername"></div>
+      </div>
+    </div>
+    <div class="hero-stats" id="homeHeroStats" style="display:none">
+      <div class="hero-pos"><span class="num" id="homeHeroPos">–</span><div class="lbl" id="homeHeroPosLbl">Position</div></div>
+      <div class="hero-mini">
+        <div class="hero-mini-box"><div class="v" id="homeHeroPts">–</div><div class="l">Points</div></div>
+        <div class="hero-mini-box"><div class="v" id="homeHeroWL">–</div><div class="l">W-L</div></div>
+        <div class="hero-mini-box"><div class="v" id="homeHeroAvg">–</div><div class="l">Avg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card announce-card" id="homeAnnounceCard" style="display:none">
+    <div class="card-title">Committee Message</div>
+    <div class="announce-text" id="homeAnnounceText"></div>
+    <div class="announce-meta" id="homeAnnounceMeta"></div>
+  </div>
+
+  <div class="card home-att-card" id="homeAttCard">
+    <div class="card-title" id="homeAttTitle">Your Attendance</div>
+    <div class="home-att-current">
+      <span class="home-att-current-label" id="homeAttCurrentLabel">You're down as</span>
+      <span class="home-att-current-val" id="homeAttCurrent">–</span>
+    </div>
+    <div class="att-pill-row" id="homeAttPills"></div>
+    <div class="home-note" id="homeAttNote">Admin can still override this if plans change.</div>
+  </div>
+
+  <!-- Next Up: a single compact line naming whatever's actually next on
+       the calendar, replacing the old 7-day strip. That strip only ever
+       lit up on league night (always the same weekday), so 6 of 7 boxes
+       were blank most weeks -- this says the same thing in far less
+       space, and still surfaces a nearer quiz night/meeting/deadline
+       ahead of the next game week when one exists. Sept 2026, "the
+       calendar provides not much info... skewed towards Monday". -->
+  <div class="card">
+    <div class="card-title">Next Up <span class="see-all" onclick="switchView('calendar')">Full Calendar &rsaquo;</span></div>
+    <div class="next-up-line" id="homeNextUp"></div>
+  </div>
+
+  <!-- Next match: your board, your arrival time and attendance status
+       together, instead of a plain "Fixtures" text row. -->
+  <div class="home-match-card" id="homeMatchCard">
+    <div class="home-match-top">
+      <div class="home-match-date" id="homeMatchDate"><div class="d">–</div><div class="m"></div></div>
+      <div class="home-match-info">
+        <div class="t" id="homeMatchTitle">Loading…</div>
+        <div class="s" id="homeMatchSub"></div>
+      </div>
+    </div>
+    <div class="home-match-badges" id="homeMatchBadges"></div>
+  </div>
+</div>
+
+<div class="screen" id="screenTable">
+  <div class="season-pills" id="seasonPills" style="display:none"></div>
+  <div class="card">
+    <div class="card-title" id="ltblTitle">League Table</div>
+    <div class="seg" id="tblViewSeg">
+      <div class="seg-btn active" onclick="setTableView('simple')">Simple</div>
+      <div class="seg-btn" onclick="setTableView('detailed')">Detailed</div>
+      <div class="seg-btn" onclick="setTableView('form')">Form</div>
+    </div>
+    <div class="tbl-wrap"><table class="ltbl" id="ltblEl"></table></div>
+  </div>
+</div>
+
+<div class="screen" id="screenFixtures">
+  <div class="fx-filter">
+    <div class="fx-filter-btn active" id="fxAllBtn" onclick="setFxFilter(false)">All Matches</div>
+    <div class="fx-filter-btn" id="fxMineBtn" onclick="setFxFilter(true)">My Fixtures</div>
+  </div>
+  <div id="fxContent"></div>
+</div>
+
+<div class="screen" id="screenProfile">
+  <input class="profile-search" id="profSearch" placeholder="Search a player…" oninput="renderProfileList()"/>
+  <div id="profListWrap"></div>
+  <div id="profileContent"></div>
+</div>
+
+<div class="screen" id="screenSeasonStats">
+  <div id="seasonStatsContent"></div>
+</div>
+
+<div class="screen" id="screenH2H">
+  <div class="card">
+    <div class="h2h-pickers">
+      <select id="h2hA"></select>
+      <span class="h2h-vs">vs</span>
+      <select id="h2hB"></select>
+    </div>
+    <div id="h2hContent"></div>
+  </div>
+</div>
+
+<div class="screen" id="screenCalendar">
+  <div class="cal-header">
+    <button class="cal-nav-btn" onclick="calNav(-1)" title="Previous month"><svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="cal-month-label" id="calMonthLabel" onclick="calToday()" title="Jump to today">–</span>
+    <button class="cal-nav-btn" onclick="calNav(1)" title="Next month"><svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+  <div class="cal-weekdays"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-legend" id="calLegend"></div>
+  <div class="cal-detail" id="calDetail">Tap a marked day to see what’s on.</div>
+  <div class="card-title">Coming Up</div>
+  <div class="upcoming-list" id="calUpcoming"></div>
+</div>
+
+<div class="bottomnav">
+  <div class="navbtn active" id="navHome" onclick="switchView('home')"><span class="navicon"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg></span>Home</div>
+  <div class="navbtn" id="navTable" onclick="switchView('table')"><span class="navicon"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 5"/><path d="M17 5h3a3 3 0 0 1-3 5"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg></span>Table</div>
+  <div class="navbtn" id="navFixtures" onclick="switchView('fixtures')"><span class="navicon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>Fixtures</div>
+  <div class="navbtn" id="navProfile" onclick="switchView('profile')"><span class="navicon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span>Stats</div>
+  <div class="navbtn" id="navSeasonStats" onclick="switchView('seasonstats')"><span class="navicon"><svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="12" width="3" height="8"/><rect x="11" y="8" width="3" height="12"/><rect x="16" y="4" width="3" height="16"/></svg></span>Season</div>
+  <div class="navbtn" id="navH2H" onclick="switchView('h2h')"><span class="navicon"><svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="4" x2="20" y2="20"/><polyline points="15 20 20 20 20 15"/><line x1="20" y1="4" x2="4" y2="20"/><polyline points="4 15 4 20 9 20"/></svg></span>H2H</div>
+</div>
+
+<script>
+const NULL_PLAYER = /^(null|player\s*\d+)$/i;
+const ATTENDANCE_STATUSES = ["6-6:30", "7-7:30", "NO"];
+function attendanceLabel(s) {
+  if (s === 'NO') return 'Not playing';
+  if (s === '6-6:30' || s === '7-7:30') return s + 'pm';
+  return s;
+}
+const LS_IDENTITY = 'mwd_identity';
+const LS_USERNAME = 'mwd_username';
+
+let me = null;
+let myUsername = '';
+let allPlayerNames = [];
+let allKnownPlayers = [];
+let loginDirectory = [];
+let league = [], fixtures = [], nationalities = {}, flagCodes = {}, currentWeek = 1, currentSeasonName = '', currentSeasonWeek = 1;
+let weekDone = 0, weekTotal = 0, showCurrentFixtures = true;
+let fxShowMine = false;
+let currentView = 'home';
+let myStatus = 'NO', myArchived = false;
+let profileTarget = null;
+let calendarData = [];
+let calViewYear = null, calViewMonth = null, calSelectedIso = null;
+const CAL_MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function esc(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+let __screenFadeTimer = null;
+// Home/Table/Fixtures/Stats/Season/H2H (the bottom nav) and the header's
+// Calendar icon live outside the .screen blocks, so without this they
+// stayed visible and tappable even on the sign-in screen -- a player could
+// reach real content without ever entering a username. Dale, Oct 2026:
+// "as the bottom buttons can we make sure its only the login page and
+// nothing else."
+function updateChromeVisibility(id) {
+  const preAuth = (id === 'screenIdentity' || id === 'screenLoading' || id === 'screenError');
+  const nav = document.querySelector('.bottomnav');
+  const cal = document.getElementById('navCalendar');
+  if (nav) nav.classList.toggle('visible', !preAuth);
+  if (cal) cal.classList.toggle('visible', !preAuth);
+}
+function showScreen(id) {
+  updateChromeVisibility(id);
+  const next = document.getElementById(id);
+  if (__screenFadeTimer) {
+    // A tab was tapped again before the last transition settled. Snap
+    // whichever phase was in flight to its logical end state (rather than
+    // leaving it half-faded) so we always start the new transition from a
+    // clean single-active-screen state -- otherwise rapid tab-mashing can
+    // leave two screens visible at once.
+    clearTimeout(__screenFadeTimer);
+    __screenFadeTimer = null;
+    document.querySelectorAll('.screen.screen-out').forEach(s => s.classList.remove('active', 'screen-out'));
+    document.querySelectorAll('.screen.screen-in').forEach(s => s.classList.remove('screen-in'));
+  }
+  const current = document.querySelector('.screen.active');
+  if (current === next) { if (id === 'screenIdentity') playIdentityIntro(); return; }
+  if (!current) {
+    // Nothing on screen yet (first paint) -- no need to fade from nothing.
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'screen-out', 'screen-in'));
+    next.classList.add('active');
+    if (id === 'screenIdentity') playIdentityIntro();
+    return;
+  }
+  current.classList.add('screen-out');
+  __screenFadeTimer = setTimeout(function() {
+    __screenFadeTimer = null;
+    current.classList.remove('active', 'screen-out');
+    next.classList.add('active', 'screen-in');
+    void next.offsetWidth; // force reflow so the opacity:0 of screen-in actually applies before we remove it
+    next.classList.remove('screen-in');
+    if (id === 'screenIdentity') playIdentityIntro();
+  }, 75);
+}
+// Restarts the sign-in entrance animation -- called every time that
+// screen is shown, not just on first boot, so switching identity gets
+// the same badge flip-in rather than a static screen.
+function playIdentityIntro() {
+  const wrap = document.getElementById('idWrap');
+  if (!wrap) return;
+  wrap.classList.remove('id-intro-play');
+  void wrap.offsetWidth; // force reflow so the animation restarts on repeat visits
+  wrap.classList.add('id-intro-play');
+}
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function lsSet(k,v) { try { localStorage.setItem(k,v); } catch(e) {} }
+
+const LS_INSTALL_DISMISSED = 'mwd_install_dismissed';
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'block';
+});
+
+function triggerInstall() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.finally(function() { deferredInstallPrompt = null; });
+}
+
+function dismissInstallPrompt() {
+  lsSet(LS_INSTALL_DISMISSED, '1');
+  const el = document.getElementById('installPrompt');
+  if (el) el.style.display = 'none';
+}
+
+function renderInstallPrompt() {
+  const el = document.getElementById('installPrompt');
+  if (!el) return;
+  const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (isStandalone || lsGet(LS_INSTALL_DISMISSED)) { el.style.display = 'none'; return; }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+  if (!isIOS && !isAndroid) { el.style.display = 'none'; return; }
+  const subEl = document.getElementById('installSub');
+  const stepsEl = document.getElementById('installSteps');
+  if (isIOS) {
+    subEl.textContent = 'Add this app to your Home Screen so you stay signed in and never have to log in again.';
+    stepsEl.innerHTML = 'Tap the <b>Share</b> icon below, then choose <b>Add to Home Screen</b>.';
+  } else {
+    subEl.textContent = 'Install this app so you stay signed in and never have to log in again.';
+    stepsEl.innerHTML = 'Tap the <b>\u22EE</b> menu, then choose <b>Install app</b> (or <b>Add to Home screen</b>).';
+  }
+  el.style.display = 'block';
+}
+
+// ── Boot ───────────────────────────────────────────────────────────
+function boot() {
+  me = lsGet(LS_IDENTITY);
+  myUsername = lsGet(LS_USERNAME) || '';
+  renderInstallPrompt();
+  google.script.run.withSuccessHandler(function(names) {
+    allKnownPlayers = names || [];
+  }).withFailureHandler(function() {}).getAllKnownPlayerNames();
+  google.script.run.withSuccessHandler(function(directory) {
+    loginDirectory = directory || [];
+    allPlayerNames = loginDirectory.map(function(d) { return d.name; });
+    if (me && allPlayerNames.indexOf(me) === -1) { me = null; myUsername = ''; } // stale identity
+    if (!me) {
+      showScreen('screenIdentity');
+    } else {
+      loadData();
+    }
+  }).withFailureHandler(function(err) {
+    document.getElementById('errorMsg').textContent = 'Failed to load: ' + (err.message || err);
+    showScreen('screenError');
+  }).getLoginDirectory();
+}
+
+function clearLoginError() {
+  document.getElementById('idError').textContent = '';
+}
+
+function submitLogin() {
+  const input = document.getElementById('idSearch');
+  let typed = input.value.trim();
+  if (typed.charAt(0) === '@') typed = typed.slice(1);
+  if (!typed) { document.getElementById('idError').textContent = 'Enter your username.'; return; }
+  const match = loginDirectory.find(function(d) { return d.username.toLowerCase() === typed.toLowerCase(); });
+  if (!match) { document.getElementById('idError').textContent = "Username not found — contact the Committee to check yours."; return; }
+  me = match.name;
+  myUsername = match.username;
+  lsSet(LS_IDENTITY, me);
+  lsSet(LS_USERNAME, myUsername);
+  loadData();
+}
+
+function switchIdentity() {
+  me = null;
+  myUsername = '';
+  try { localStorage.removeItem(LS_IDENTITY); localStorage.removeItem(LS_USERNAME); } catch(e) {}
+  showScreen('screenIdentity');
+  document.getElementById('idSearch').value = '';
+  clearLoginError();
+}
+
+// ── Data load ──────────────────────────────────────────────────────
+function loadData(silent) {
+  // Background refreshes (triggered by a score being entered) shouldn't yank
+  // the user to the loading screen and back — only the very first load does.
+  if (!silent) showScreen('screenLoading');
+  google.script.run.withSuccessHandler(function(d) {
+    league = (d.league||[]).filter(p => p.name && !NULL_PLAYER.test(p.name.trim()));
+    fixtures = (d.fixtures||[]).filter(f => f.p1 && !NULL_PLAYER.test(f.p1.trim()) && f.p2 && !NULL_PLAYER.test(f.p2.trim()));
+    nationalities = d.nationalities || {};
+    flagCodes = d.flagCodes || {};
+    currentWeek = d.week || 1;
+    currentSeasonName = d.seasonName || '';
+    currentSeasonWeek = d.seasonWeek || currentWeek;
+    weekDone = d.weekDone || 0;
+    weekTotal = d.weekTotal || 0;
+    showCurrentFixtures = d.showCurrentFixtures !== false;
+    calendarData = d.calendar || [];
+    renderAnnouncement(d.announcement || null);
+    document.getElementById('weekBadge').textContent = d.seasonName ? (d.seasonName + ' \u00b7 Week ' + d.seasonWeek) : ('Week ' + currentWeek);
+    switchView(currentView, true);
+    loadMyStatus();
+    if (!silent) loadSeasons();
+  }).withFailureHandler(function(err) {
+    if (silent) return; // don't blow away the current screen over a background refresh failing
+    document.getElementById('errorMsg').textContent = 'Failed to load: ' + (err.message || err);
+    showScreen('screenError');
+  }).getData();
+}
+
+// ── Home ───────────────────────────────────────────────────────────
+function loadMyStatus() {
+  if (!me) return;
+  google.script.run.withSuccessHandler(function(res) {
+    myStatus = (res && res.status !== undefined) ? res.status : 'NO'; // '' = hasn't replied yet, distinct from 'NO' (declined)
+    myArchived = !!(res && res.archived);
+    if (currentView === 'home') renderHome();
+  }).withFailureHandler(function() {}).getMyStatus(me);
+}
+function setHomeStatus(status) {
+  const prev = myStatus;
+  myStatus = status; // optimistic — flip the UI immediately, revert on failure
+  renderHome();
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res || !res.ok) { myStatus = prev; renderHome(); showHomeError(res && res.error); }
+  }).withFailureHandler(function(err) {
+    myStatus = prev; renderHome(); showHomeError(err && (err.message || err));
+  }).setMyAttendance(me, status);
+}
+function showHomeError(msg) {
+  const el = document.getElementById('homeAttCurrent');
+  if (el) el.title = msg || 'Failed to save — try again.';
+}
+function nextCalendarEvent() {
+  const now = new Date();
+  const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const upcoming = calendarData.filter(ev => ev.dateISO && ev.dateISO >= todayIso).sort((a,b) => a.dateISO < b.dateISO ? -1 : 1);
+  if (!upcoming.length) return null;
+  const soonestIso = upcoming[0].dateISO;
+  const sameDay = upcoming.filter(ev => ev.dateISO === soonestIso);
+  return { dateISO: soonestIso, comments: sameDay.map(ev => ev.comment).filter(Boolean) };
+}
+// Committee's single home-screen message -- null/empty means nothing to show.
+function renderAnnouncement(a) {
+  const card = document.getElementById('homeAnnounceCard');
+  if (!a || !a.message) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  document.getElementById('homeAnnounceText').textContent = a.message;
+  const when = a.postedAt ? new Date(a.postedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+  document.getElementById('homeAnnounceMeta').textContent = 'Posted by ' + a.postedBy + (when ? ' \u00b7 ' + when : '');
+}
+// "Your Season" snapshot -- position, record, average -- reuses the exact
+// .stat-grid/.stat-box treatment from the Profile screen so the same numbers
+// read the same way everywhere in the app, and gives the home screen an
+// at-a-glance dashboard row instead of only ever being action cards.
+function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function renderHomeSnapshot() {
+  const statsEl = document.getElementById('homeHeroStats');
+  const topEl   = document.getElementById('homeHeroTop');
+  const p = league.find(function(x) { return x.name === me; });
+  if (!p || !p.played) { statsEl.style.display = 'none'; topEl.classList.remove('has-stats'); return; }
+  const sorted = [...league].sort(function(a, b) { return b.pts - a.pts || b.diff - a.diff || b.lf - a.lf; });
+  const pos = sorted.findIndex(function(x) { return x.name === me; }) + 1;
+  document.getElementById('homeHeroPos').textContent = pos > 0 ? ordinal(pos) : '\u2013';
+  document.getElementById('homeHeroPosLbl').textContent = 'of ' + sorted.length + (currentSeasonName ? ' \u00b7 ' + currentSeasonName : '');
+  document.getElementById('homeHeroPts').textContent = p.pts;
+  document.getElementById('homeHeroWL').textContent  = p.won + '-' + p.lost;
+  document.getElementById('homeHeroAvg').textContent = p.avg > 0 ? p.avg.toFixed(1) : '\u2013';
+  statsEl.style.display = 'grid';
+  topEl.classList.add('has-stats');
+}
+// Compact "what's next" banner -- replaces the old 7-day week strip.
+// With league night fixed on the same weekday every week, most of that
+// grid was blank most weeks; one line naming the actual next thing on
+// the calendar (whatever category it is -- game week, quiz night,
+// meeting, deadline...) says more in less space. Uses the same
+// nextCalendarEvent()/CAL_CAT_PRIORITY pattern the Calendar screen
+// itself uses to pick a headline category for a date. Sept 2026.
+function renderNextUp() {
+  const el = document.getElementById('homeNextUp');
+  if (!el) return;
+  const next = nextCalendarEvent();
+  if (!next) {
+    el.classList.remove('has-next');
+    el.onclick = null;
+    el.innerHTML = '<span class="nu-icon">\u{1F4C6}</span><span class="nu-text"><span class="nu-label">Nothing on the calendar right now</span></span>';
+    return;
+  }
+  const cat = CAL_CAT_PRIORITY.find(c => next.comments.map(categorizeEvent).includes(c)) || 'other';
+  const meta = CAL_CAT_META[cat] || CAL_CAT_META.other;
+  // For the recurring weekly fixture night, "Season 3, Wk 2" (the same
+  // phrasing already used on the Attendance card and header badge) says
+  // which week it actually is -- more useful here than the generic
+  // "Game Week" category label. Other categories (quiz, meeting, etc.)
+  // keep their own label since season/week doesn't apply to them.
+  // Sept 2026, "make it say the season and week in calendar on home page".
+  const label = (cat === 'gw' && currentSeasonName)
+    ? currentSeasonName + ', Wk ' + currentSeasonWeek
+    : meta.label;
+  const d = new Date(next.dateISO + 'T00:00:00');
+  const now = new Date();
+  const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysUntil = Math.round((d - todayMid) / (24 * 60 * 60 * 1000));
+  let whenText;
+  if (daysUntil <= 0) whenText = 'Today';
+  else if (daysUntil === 1) whenText = 'Tomorrow';
+  else if (daysUntil <= 6) whenText = d.toLocaleDateString('en-GB', { weekday: 'long' });
+  else whenText = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  el.classList.add('has-next');
+  el.onclick = function() { switchView('calendar'); };
+  el.innerHTML = '<span class="nu-icon">' + meta.icon + '</span>' +
+    '<span class="nu-text"><span class="nu-label">' + esc(label) + '</span>' +
+    '<span class="nu-when">' + esc(whenText) + '</span></span>' +
+    '<span class="nu-arrow">\u203a</span>';
+}
+// Your next match: board, arrival time and attendance status together --
+// grounded in this week's real fixture rows and your own attendance status,
+// not a generic calendar entry. Sept 2026.
+function renderNextMatch() {
+  const card  = document.getElementById('homeMatchCard');
+  const dateEl = document.getElementById('homeMatchDate');
+  const titleEl = document.getElementById('homeMatchTitle');
+  const subEl = document.getElementById('homeMatchSub');
+  const badgesEl = document.getElementById('homeMatchBadges');
+  if (!card) return;
+  if (myArchived) { card.style.display = 'none'; return; }
+  if (!showCurrentFixtures || weekTotal === 0) {
+    card.style.display = 'block';
+    dateEl.innerHTML = '<div class="d">\u2013</div><div class="m"></div>';
+    titleEl.textContent = 'Fixtures not out yet';
+    subEl.textContent = 'Fixtures haven\u2019t been released for this week.';
+    badgesEl.innerHTML = '';
+    return;
+  }
+  const myGamesThisWeek = fixtures.filter(f => f.week === currentWeek && (f.p1 === me || f.p2 === me));
+  card.style.display = 'block';
+  const next = nextCalendarEvent();
+  if (next) {
+    const d = new Date(next.dateISO + 'T00:00:00');
+    dateEl.innerHTML = '<div class="d">' + d.getDate() + '</div><div class="m">' + esc(d.toLocaleDateString('en-GB', { month: 'short' })) + '</div>';
+  } else {
+    dateEl.innerHTML = '<div class="d">\u2013</div><div class="m"></div>';
+  }
+  if (!myGamesThisWeek.length) {
+    titleEl.textContent = 'You\u2019re not on this week\u2019s card';
+    subEl.textContent = weekDone + ' of ' + weekTotal + ' matches scored so far.';
+    badgesEl.innerHTML = '';
+    return;
+  }
+  const board = myGamesThisWeek[0].board;
+  titleEl.textContent = 'Board ' + board;
+  subEl.textContent = myGamesThisWeek.length + ' game' + (myGamesThisWeek.length === 1 ? '' : 's') + ' this week' + (currentSeasonName ? ' \u00b7 ' + currentSeasonName : '');
+  const badges = ['<span class="home-match-badge mb-board">Board ' + board + '</span>'];
+  if (myStatus === '6-6:30' || myStatus === '7-7:30') {
+    badges.push('<span class="home-match-badge mb-arrive">Arrive ' + esc(attendanceLabel(myStatus)) + '</span>');
+  }
+  if (myStatus === '') badges.push('<span class="home-match-badge mb-pending">Attendance not set</span>');
+  else if (myStatus === 'NO') badges.push('<span class="home-match-badge mb-no">Marked not attending</span>');
+  badgesEl.innerHTML = badges.join('');
+}
+function renderHome() {
+  if (!me) return;
+  document.getElementById('homeGreeting').textContent = 'Hey ' + me.split(' ')[0];
+  document.getElementById('homeUsername').textContent = myUsername ? '@' + myUsername : '';
+  // Avatar is now always the club badge (patch50, Sept 2026) -- no per-user initial to set.
+  // Every other card title on this screen stays plain -- the week is
+  // already shown once, globally, in the header badge, and repeating it
+  // everywhere was the redundant clutter players were tripping over. This
+  // card is the one deliberate exception: setting attendance for the wrong
+  // week is a real mix-up, not just cosmetic, and the header badge is easy
+  // to miss, so the stakes justify naming the week again right here. Sept
+  // 2026, Dale: "maybe here we need to be clear on what week the
+  // attendance is for".
+  document.getElementById('homeAttTitle').textContent = 'Your Attendance' +
+    (currentSeasonName ? ' \u00b7 ' + currentSeasonName + ', Wk ' + currentSeasonWeek : '');
+
+  const curEl = document.getElementById('homeAttCurrent');
+  const pillsEl = document.getElementById('homeAttPills');
+  if (myArchived) {
+    curEl.textContent = 'Archived';
+    curEl.className = 'home-att-current-val st-no';
+    curEl.title = '';
+    pillsEl.innerHTML = '';
+    document.getElementById('homeAttNote').textContent = 'You\u2019re archived' + (currentSeasonName ? ' for ' + currentSeasonName : '') + ' \u2014 no attendance needed. Ask an admin to unarchive you if that changes.';
+    document.getElementById('homeAttCard').classList.remove('needs-reply');
+  } else {
+    // Once fixtures exist for this week they were built from whoever was
+    // marked attending at that moment — letting a player change their own
+    // status afterwards would silently desync them from the fixtures. The
+    // server enforces this too (setMyAttendance refuses once fixtures exist);
+    // the pills are dropped entirely below rather than shown greyed-out and
+    // dead, since the status line above already says everything once it's locked.
+    const locked = weekTotal > 0;
+    const labelEl = document.getElementById('homeAttCurrentLabel');
+    if (myStatus === '') {
+      labelEl.textContent = 'You haven\'t replied yet';
+      curEl.textContent = 'Set it below';
+      curEl.className = 'home-att-current-val st-pending';
+    } else {
+      labelEl.textContent = 'You\'re down as';
+      curEl.textContent = attendanceLabel(myStatus);
+      curEl.className = 'home-att-current-val ' + (myStatus === 'NO' ? 'st-no' : 'st-yes');
+    }
+    curEl.title = '';
+    pillsEl.innerHTML = locked ? '' : ATTENDANCE_STATUSES.map(function(s) {
+      const active = s === myStatus;
+      const cls = 'att-pill' + (active ? ' active' : '') + (active && s === 'NO' ? ' st-no' : '');
+      return '<div class="' + cls + '" onclick="setHomeStatus(\'' + s.replace(/'/g,"\\'") + '\')">' + esc(attendanceLabel(s)) + '</div>';
+    }).join('');
+    document.getElementById('homeAttNote').textContent = locked
+      ? 'Fixtures for this week are already out, so attendance is locked \u2014 ask an admin if you need it changed.'
+      : 'Admin can still override this if plans change.';
+    document.getElementById('homeAttCard').classList.toggle('needs-reply', myStatus === '');
+  }
+  renderHomeSnapshot();
+  renderNextUp();
+  renderNextMatch();
+}
+
+// Mirrors Code.js's _normApos -- a name typed with a curly apostrophe on
+// one sheet and a straight one on another must still match up here, or the
+// flag for that one player silently disappears. Sept 2026.
+function _normApos(name) {
+  return (name || '').toString().replace(/[\u2018\u2019\u02BC\u00B4\u0060]/g, "'")
+    // Strip invisible/zero-width formatting characters that can get
+    // pasted in from other apps (messaging, contacts, etc.) with no
+    // visible sign in the sheet cell -- one of these silently broke a
+    // player's flag/nationality lookup even though their country was
+    // typed correctly and already supported (Reg Lloyd, Sept 2026).
+    .replace(/[\u200B\u200C\u200D\u200E\u200F\u2060\uFEFF]/g, '');
+}
+function getFlag(name) {
+  const code = flagCodes[_normApos(name)];
+  if (!code) return '';
+  return '<img src="https://flagcdn.com/16x12/'+code+'.png" width="16" height="11" style="vertical-align:middle;border-radius:2px;margin-left:4px" onerror="this.style.display=\'none\'">';
+}
+
+// ── Nav ────────────────────────────────────────────────────────────
+function switchView(view, silent) {
+  currentView = view;
+  // navCalendar now lives in the header (next to the week badge), not the
+  // bottom tab bar, so it never gets the bottom nav's .active treatment.
+  ['navHome','navTable','navFixtures','navProfile','navSeasonStats','navH2H'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const navMap    = { home: 'navHome', table: 'navTable', fixtures: 'navFixtures', profile: 'navProfile', seasonstats: 'navSeasonStats', h2h: 'navH2H' };
+  const screenMap = { home: 'screenHome', table: 'screenTable', fixtures: 'screenFixtures', profile: 'screenProfile', seasonstats: 'screenSeasonStats', h2h: 'screenH2H', calendar: 'screenCalendar' };
+  if (navMap[view]) document.getElementById(navMap[view]).classList.add('active');
+  showScreen(screenMap[view]);
+  if (view === 'home') renderHome();
+  if (view === 'table') renderTable();
+  if (view === 'fixtures') renderFixtures();
+  if (view === 'profile') { profileTarget = profileTarget || me; renderProfileList(); showProfile(profileTarget); }
+  if (view === 'seasonstats') renderSeasonStats();
+  if (view === 'h2h') renderH2H();
+  if (view === 'calendar') renderCalendar();
+}
+
+// ── Season Stats (mirrors the TV's KPI categories, top 5 each) ──────
+function renderSeasonStats() {
+  const el = document.getElementById('seasonStatsContent');
+  const lb = (arr, valFn, fmt) => {
+    const rows = arr.slice(0, 5).map((p, i) =>
+      '<div class="lb-row"><span class="lb-rank">'+(i+1)+'</span>' +
+      '<span class="lb-name">'+esc(p.name)+getFlag(p.name)+'</span>' +
+      '<span class="lb-val">'+fmt(valFn(p))+'</span></div>'
+    ).join('');
+    return rows || '<div class="lb-empty">No data yet'+(currentSeasonName?' for '+esc(currentSeasonName):'')+'.</div>';
+  };
+
+  const byPts   = [...league].filter(p => p.pts > 0).sort((a,b) => b.pts - a.pts || b.diff - a.diff || b.lf - a.lf);
+  const by180   = [...league].filter(p => p.s180 > 0).sort((a,b) => b.s180 - a.s180);
+  const byHico  = [...league].filter(p => p.highCheckout > 0).sort((a,b) => b.highCheckout - a.highCheckout);
+  const byQl    = [...league].filter(p => p.quickestLeg > 0).sort((a,b) => a.quickestLeg - b.quickestLeg);
+  const byAvg   = [...league].filter(p => p.highAvg > 0).sort((a,b) => b.highAvg - a.highAvg);
+
+  const card = (title, body) => '<div class="card"><div class="card-title">'+title+'</div>'+body+'</div>';
+
+  el.innerHTML =
+    '<div class="card-title" style="margin:0 0 10px 2px;">Season Stats'+(currentSeasonName?' · '+esc(currentSeasonName):'')+'</div>' +
+    card('Points — Top 5', lb(byPts, p => p.pts, v => String(v))) +
+    card('Most 180s — Top 5', lb(by180, p => p.s180, v => String(v))) +
+    card('Highest Checkout — Top 5', lb(byHico, p => p.highCheckout, v => String(v))) +
+    card('Quickest Leg (darts) — Top 5', lb(byQl, p => p.quickestLeg, v => String(v))) +
+    card('Highest Average — Top 5', lb(byAvg, p => p.highAvg, v => Number(v).toFixed(1)));
+}
+
+// ── League table ───────────────────────────────────────────────────
+let seasonsCache = [];
+let selectedSeason = null; // null = live current season
+let seasonTableCache = {};
+function loadSeasons() {
+  google.script.run.withSuccessHandler(function(list) {
+    seasonsCache = list || [];
+    const el = document.getElementById('seasonPills');
+    if (seasonsCache.length <= 1) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = seasonsCache.map(function(s) {
+      const active = (selectedSeason === null && s.current) || selectedSeason === s.name;
+      return '<div class="season-pill' + (active ? ' active' : '') + '" onclick="selectSeason(' + (s.current ? 'null' : "'" + s.name.replace(/'/g,"\\'") + "'") + ')">' + esc(s.name) + '</div>';
+    }).join('');
+  }).withFailureHandler(function() {}).getSeasonsList();
+}
+function selectSeason(name) {
+  selectedSeason = name;
+  document.querySelectorAll('#seasonPills .season-pill').forEach(function(el, i) {
+    const s = seasonsCache[i];
+    el.classList.toggle('active', (name === null && s.current) || name === s.name);
+  });
+  if (name === null) { renderTable(); return; }
+  if (seasonTableCache[name]) { renderTable(); return; }
+  document.getElementById('ltblEl').innerHTML = '<tr><td style="padding:20px;color:var(--muted)">Loading…</td></tr>';
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.ok) seasonTableCache[name] = res.table;
+    renderTable();
+  }).withFailureHandler(function() {}).getSeasonTable(name);
+}
+// Simple / Detailed / Form -- Sept 2026, Dale: "there is lot of good stats
+// but its looks cluttered" led to splitting the Stats screen; the League
+// Table gets the same idea from the other direction -- one compact default
+// view, with the extra columns and per-game form a tap away instead of
+// always-on.
+let tableViewMode = 'simple';
+function setTableView(mode) {
+  tableViewMode = mode;
+  document.querySelectorAll('#tblViewSeg .seg-btn').forEach(function(b, i) {
+    b.classList.toggle('active', ['simple','detailed','form'][i] === mode);
+  });
+  renderTable();
+}
+// Last N results for a player in a given season, chronological (oldest
+// first) -- same source data and 'w'/'l' shape as the Stats screen's Recent
+// Form, just computed per-row here instead of for one player.
+function _formFor(playerName, seasonName) {
+  return fixtures
+    .filter(f => f.done && f.season === seasonName && (f.p1 === playerName || f.p2 === playerName))
+    .sort((a, b) => a.week - b.week)
+    .map(f => {
+      const isP1 = f.p1 === playerName;
+      const won = isP1 ? f.s1 > f.s2 : f.s2 > f.s1;
+      return won ? 'w' : 'l';
+    });
+}
+// Current streak from the full game list, not just the last-5 shown --
+// "W3" means the last 3 results were all wins, regardless of how far back
+// that run started.
+function _streakFor(games) {
+  if (!games.length) return null;
+  const last = games[games.length - 1];
+  let count = 0;
+  for (let i = games.length - 1; i >= 0 && games[i] === last; i--) count++;
+  return { result: last, count: count };
+}
+function renderTable() {
+  const viewingLive = selectedSeason === null;
+  document.getElementById('ltblTitle').textContent = viewingLive ? 'League Table' : selectedSeason + ' — Final Table';
+  const source = viewingLive ? league : (seasonTableCache[selectedSeason] || []);
+  const seasonForForm = viewingLive ? currentSeasonName : selectedSeason;
+  const sorted = [...source].sort((a,b) => b.pts - a.pts || b.diff - a.diff || b.lf - a.lf);
+
+  const medalFor = (pos) => pos===1?'<span class="pos-medal m1">1</span>':pos===2?'<span class="pos-medal m2">2</span>':pos===3?'<span class="pos-medal m3">3</span>':pos;
+  const nameCellFor = (p) => viewingLive
+    ? '<td class="name" onclick="goProfile(\''+p.name.replace(/'/g,"\\'")+'\')">'+esc(p.name)+getFlag(p.name)+'</td>'
+    : '<td class="name">'+esc(p.name)+getFlag(p.name)+'</td>';
+
+  let html;
+  if (tableViewMode === 'detailed') {
+    html = '<tr><th></th><th style="text-align:left">Player</th><th>P</th><th>W-L</th><th>Pts</th><th>Diff</th><th>Avg</th><th>Best Avg</th><th>180s</th><th>Hi-Co</th><th>Qkst Leg</th></tr>';
+    if (!sorted.length) html += '<tr><td colspan="11" style="padding:20px;text-align:center;color:var(--muted)">No results recorded.</td></tr>';
+    sorted.forEach((p, i) => {
+      const cls = p.name === me ? 'self-row' : '';
+      html += '<tr class="'+cls+'"><td>'+medalFor(i+1)+'</td>'+nameCellFor(p)+'<td>'+p.played+'</td><td>'+p.won+'-'+p.lost+'</td>' +
+        '<td><span class="pts-pill">'+p.pts+'</span></td><td>'+(p.diff>0?'+':'')+p.diff+'</td><td>'+(p.avg>0?p.avg.toFixed(1):'-')+'</td>' +
+        '<td>'+(p.highAvg>0?p.highAvg.toFixed(1):'-')+'</td><td>'+p.s180+'</td><td>'+(p.highCheckout||'-')+'</td><td>'+(p.quickestLeg||'-')+'</td></tr>';
+    });
+  } else if (tableViewMode === 'form') {
+    html = '<tr><th></th><th style="text-align:left">Player</th><th>Pts</th><th>Last 5</th><th>Streak</th></tr>';
+    if (!sorted.length) html += '<tr><td colspan="5" style="padding:20px;text-align:center;color:var(--muted)">No results recorded.</td></tr>';
+    sorted.forEach((p, i) => {
+      const cls = p.name === me ? 'self-row' : '';
+      const games = seasonForForm ? _formFor(p.name, seasonForForm) : [];
+      const last5 = games.slice(-5);
+      const dotsHtml = last5.length
+        ? '<span class="tbl-form-dots">' + last5.map(r => '<span class="tbl-form-dot '+r+'">'+(r==='w'?'W':'L')+'</span>').join('') + '</span>'
+        : '<span style="color:var(--muted)">\u2013</span>';
+      const streak = _streakFor(games);
+      const streakHtml = streak
+        ? '<span class="tbl-streak '+streak.result+'">'+(streak.result==='w'?'W':'L')+streak.count+'</span>'
+        : '<span style="color:var(--muted)">\u2013</span>';
+      html += '<tr class="'+cls+'"><td>'+medalFor(i+1)+'</td>'+nameCellFor(p)+'<td><span class="pts-pill">'+p.pts+'</span></td><td>'+dotsHtml+'</td><td>'+streakHtml+'</td></tr>';
+    });
+  } else {
+    html = '<tr><th></th><th style="text-align:left">Player</th><th>P</th><th>Pts</th><th>Avg</th><th>180s</th></tr>';
+    if (!sorted.length) html += '<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted)">No results recorded.</td></tr>';
+    sorted.forEach((p, i) => {
+      const cls = p.name === me ? 'self-row' : '';
+      html += '<tr class="'+cls+'"><td>'+medalFor(i+1)+'</td>'+nameCellFor(p)+'<td>'+p.played+'</td><td><span class="pts-pill">'+p.pts+'</span></td><td>'+(p.avg>0?p.avg.toFixed(1):'-')+'</td><td>'+p.s180+'</td></tr>';
+    });
+  }
+  document.getElementById('ltblEl').innerHTML = html;
+}
+function goProfile(name) { profileTarget = name; switchView('profile'); }
+
+// ── Fixtures ───────────────────────────────────────────────────────
+function setFxFilter(mine) { fxShowMine = mine; document.getElementById('fxAllBtn').classList.toggle('active', !mine); document.getElementById('fxMineBtn').classList.toggle('active', mine); renderFixtures(); }
+// Synthetic per-board start times, matching the TV dashboard's schedule
+// display (18:30 start, 30 min per game, based on the game's position
+// within its board's running order for the week).
+function getGameTime(gameIndex) {
+  const startMinutes = 18 * 60 + 30;
+  const totalMinutes = startMinutes + gameIndex * 30;
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? 'am' : 'pm');
+}
+
+function renderFixtures() {
+  const el = document.getElementById('fxContent');
+  // The Fixtures tab is reachable directly from the bottom nav, bypassing
+  // the Home screen's "Next Match" card -- which already respected the
+  // admin Show Fixtures toggle. This screen didn't, so switching the
+  // toggle off still left the full board list visible here. Sept 2026,
+  // "the show fixtures slider is off but it still shows the fixtures".
+  if (!showCurrentFixtures) {
+    el.innerHTML = '<div class="empty">Fixtures haven\u2019t been released for this week.</div>';
+    return;
+  }
+  let list = fixtures.filter(f => f.week === currentWeek);
+  if (fxShowMine) list = list.filter(f => f.p1 === me || f.p2 === me || f.marker === me);
+  const byBoard = {};
+  list.forEach(f => { (byBoard[f.board] = byBoard[f.board] || []).push(f); });
+  const keys = Object.keys(byBoard).sort((a,b) => Number(a)-Number(b));
+  if (!keys.length) { el.innerHTML = '<div class="empty">' + (fxShowMine ? "You're not on this week's card." : 'No fixtures for Week ' + currentSeasonWeek + ' yet.') + '</div>'; return; }
+  el.innerHTML = keys.map(bk => {
+    const rows = byBoard[bk].map((f, gameIdx) => {
+      const mine = f.p1 === me || f.p2 === me || f.marker === me;
+      const scoreH = f.done ? '<span class="match-score2">'+f.s1+' – '+f.s2+'</span>' : '<span class="match-score2 pend">vs</span>';
+      const mk = f.marker ? ' · Marker: ' + esc(f.marker) : '';
+      const p1cls = f.done && f.s1 > f.s2 ? 'win' : '';
+      const p2cls = f.done && f.s2 > f.s1 ? 'win' : '';
+      // Game-start time is no longer shown here (getGameTime() is unchanged
+      // and still drives the fixture-generation timing math internally).
+      return '<div class="match-row '+(mine?'mine':'')+'"><div class="match-top"><span class="pn '+p1cls+'">'+esc(f.p1)+'</span>'+scoreH+'<span class="pn pn-r '+p2cls+'">'+esc(f.p2)+'</span></div><div class="match-meta2">Board '+bk+mk+'</div></div>';
+    }).join('');
+    return '<div class="board-group"><div class="board-hdr">Board ' + bk + '</div>' + rows + '</div>';
+  }).join('');
+}
+
+// ── Profile ────────────────────────────────────────────────────────
+function renderProfileList() {
+  const q = document.getElementById('profSearch').value.trim().toLowerCase();
+  const wrap = document.getElementById('profListWrap');
+  if (!q) { wrap.innerHTML = ''; return; }
+  const matches = allKnownPlayers.filter(n => n.toLowerCase().indexOf(q) !== -1).slice(0, 8);
+  wrap.innerHTML = matches.map(n => '<div class="id-option" onclick="showProfile(\''+n.replace(/'/g,"\\'")+'\')">' + esc(n) + '</div>').join('');
+}
+function showProfile(name) {
+  profileTarget = name;
+  document.getElementById('profListWrap').innerHTML = '';
+  document.getElementById('profSearch').value = '';
+  const p = league.find(x => x.name === name);
+  const el = document.getElementById('profileContent');
+  if (!allKnownPlayers.includes(name)) { el.innerHTML = '<div class="empty">Pick a player above to view their profile.</div>'; return; }
+
+  const myGames = fixtures.filter(f => f.done && (f.p1 === name || f.p2 === name)).sort((a,b) => a.week - b.week);
+  const thisSeasonGames = currentSeasonName ? myGames.filter(f => f.season === currentSeasonName) : myGames;
+
+  const form = thisSeasonGames.slice(-5).map(f => {
+    const won = (f.p1 === name && f.s1 > f.s2) || (f.p2 === name && f.s2 > f.s1);
+    return won ? 'w' : 'l';
+  });
+
+  // Per-game trend (one point per completed game this season, chronological)
+  // — the gold dots are that game's average, the larger red dots mark games
+  // where this player hit one or more 180s. Tap a point for detail.
+  const trendPts = thisSeasonGames.map(f => {
+    const isP1 = f.p1 === name;
+    const avg = isP1 ? f.a1 : f.a2;
+    const opp = isP1 ? f.p2 : f.p1;
+    const t180 = Number((isP1 ? f.e1 : f.e2) || 0);
+    return { week: f.week, seasonWeek: f.seasonWeek, opp, avg, t180 };
+  }).filter(p => p.avg > 0);
+
+  // Full history across every season, grouped into collapsible sections —
+  // most recent season expanded, earlier ones collapsed but one tap away.
+  const bySeasonOrder = [];
+  const bySeason = {};
+  myGames.slice().reverse().forEach(f => {
+    const key = f.season || 'Earlier';
+    if (!bySeason[key]) { bySeason[key] = []; bySeasonOrder.push(key); }
+    bySeason[key].push(f);
+  });
+  const gamelogHtml = bySeasonOrder.map((seasonKey, i) => {
+    const rows = bySeason[seasonKey].map(f => {
+      const isP1 = f.p1 === name;
+      const opp = isP1 ? f.p2 : f.p1;
+      const myScore = isP1 ? f.s1 : f.s2, oppScore = isP1 ? f.s2 : f.s1;
+      const won = myScore > oppScore;
+      return '<div class="gamelog-item"><div><span class="gamelog-wl '+(won?'w':'l')+'">'+(won?'W':'L')+'</span><span class="gamelog-opp">vs '+esc(opp)+'</span></div><div><span class="gamelog-score">'+myScore+'\u2013'+oppScore+'</span> <span style="color:var(--muted);font-size:11px">wk'+(f.seasonWeek || f.week)+'</span></div></div>';
+    }).join('');
+    const openAttr = i === 0 ? ' open' : '';
+    return '<details class="season-group"'+openAttr+'><summary><span>'+esc(seasonKey)+' <span style="color:var(--muted);font-weight:600">('+bySeason[seasonKey].length+')</span></span><span class="sg-arrow">\u25b8</span></summary>' + rows + '</details>';
+  }).join('');
+
+  // Cumulative stats for this player across an arbitrary set of their games
+  // -- shared by the full per-season breakdown below and by the "at this
+  // point last season" comparison, which needs the same numbers over just
+  // a leading slice of a season rather than the whole thing.
+  function cumulativeStatsFor(games) {
+    let won = 0, s180 = 0, avgSum = 0, avgCnt = 0, points = 0;
+    games.forEach(f => {
+      const isP1 = f.p1 === name;
+      const myScore = isP1 ? f.s1 : f.s2, oppScore = isP1 ? f.s2 : f.s1;
+      if (myScore > oppScore) won++;
+      points += myScore; // legs won -- same running total the league table calls "pts"
+      const a = isP1 ? f.a1 : f.a2;
+      if (a > 0) { avgSum += a; avgCnt++; }
+      s180 += Number((isP1 ? f.e1 : f.e2) || 0);
+    });
+    return { played: games.length, won, lost: games.length - won, avg: avgCnt > 0 ? avgSum / avgCnt : 0, s180, points };
+  }
+
+  // Season-by-season comparison — one row per season this player has games
+  // in (most recent first, via bySeasonOrder). Skipped entirely for a
+  // player with only one season on record — nothing to compare yet.
+  const seasonStats = bySeasonOrder.map(key => Object.assign({ key }, cumulativeStatsFor(bySeason[key])));
+
+  // "At this point last season" — compares this season's cumulative stats
+  // so far to the player's own stats after the SAME NUMBER OF GAMES last
+  // season (game-for-game, not week-for-week, so a bye week doesn't skew
+  // it). Hidden entirely if last season doesn't have that many games of
+  // history to compare against, rather than showing a misleading partial
+  // read against a shorter stretch.
+  //
+  // Shows a plain ahead/behind/level verdict (no "higher/lower" phrasing
+  // that reads ambiguously about which season it's describing) plus the
+  // actual numbers side by side, reusing the same Tale-of-the-Tape row
+  // style as the H2H screen so players can check the claim themselves
+  // instead of just trusting a delta.
+  let atThisPointHtml = '';
+  const curSeasonGames = currentSeasonName ? (bySeason[currentSeasonName] || []) : [];
+  const prevSeasonName = seasonsCache.length > 1 ? seasonsCache[1].name : null;
+  if (curSeasonGames.length > 0 && prevSeasonName && bySeason[prevSeasonName]) {
+    const n = curSeasonGames.length;
+    // bySeason arrays are newest-first; put last season back in chronological
+    // order so "first N games" means the start of the season, not the end.
+    const prevGamesAll = bySeason[prevSeasonName].slice().reverse();
+    if (prevGamesAll.length >= n) {
+      const cur = cumulativeStatsFor(curSeasonGames);
+      const prev = cumulativeStatsFor(prevGamesAll.slice(0, n));
+      if (cur.played > 0 && prev.played > 0) {
+        // "Pace" is points per game (legs won per game -- the same running
+        // total the league table calls "Pts"), not the darts scoring
+        // average. Points per game is what actually determines where you
+        // finish in the league, so that's the fair comparator for an
+        // ahead-of/behind-pace verdict -- a rising scoring average doesn't
+        // tell a player anything about their pace if they're still losing
+        // tight legs (Sept 2026, Committee feedback).
+        const curPtsPerGame  = cur.points / cur.played;
+        const prevPtsPerGame = prev.points / prev.played;
+        const paceDelta = curPtsPerGame - prevPtsPerGame;
+        const verdict = Math.abs(paceDelta) < 0.05
+          ? 'You\u2019re about level with your pace from this point in ' + esc(prevSeasonName) + '.'
+          : (paceDelta > 0
+              ? 'You\u2019re ahead of your pace from this point in ' + esc(prevSeasonName) + '.'
+              : 'You\u2019re behind your pace from this point in ' + esc(prevSeasonName) + '.');
+        const tapeRow = (label, a, b, fmt) => {
+          const aBetter = a > b, bBetter = b > a;
+          return '<div class="h2h-tape-row">' +
+            '<span class="h2h-tape-val left' + (aBetter ? ' better' : '') + '">' + fmt(a) + '</span>' +
+            '<span class="h2h-tape-label">' + label + '</span>' +
+            '<span class="h2h-tape-val right' + (bBetter ? ' better' : '') + '">' + fmt(b) + '</span>' +
+          '</div>';
+        };
+        atThisPointHtml =
+          '<div class="szn-insight">' +
+            // The "first N games" scope applies to every row below (avg,
+            // 180s, points, pts/game are all sliced to the same N games each
+            // season for a fair comparison) -- stated once here instead of on
+            // just the Avg row, which wrongly implied only that one number was
+            // scoped and the rest were full-season totals. Sept 2026.
+            '<div class="szn-insight-label">Your Progress \u00b7 First ' + n + ' Game' + (n === 1 ? '' : 's') + '</div>' +
+            '<div style="margin-bottom:10px">' + verdict + '</div>' +
+            '<div class="h2h-tape-row"><span class="h2h-tape-val left tape-colhead">' + esc(currentSeasonName) + '</span><span class="h2h-tape-label"></span><span class="h2h-tape-val right tape-colhead">' + esc(prevSeasonName) + '</span></div>' +
+            tapeRow('Avg', cur.avg, prev.avg, function(v) { return v.toFixed(1); }) +
+            tapeRow('180s', cur.s180, prev.s180, function(v) { return String(v); }) +
+            tapeRow('Points', cur.points, prev.points, function(v) { return String(v); }) +
+            // n (games so far) is the same on both sides by construction, so this
+            // is points-per-game over an equal number of games either way -- a
+            // rate comparison alongside the raw totals above, not a different claim.
+            tapeRow('Pts/Game', curPtsPerGame, prevPtsPerGame, function(v) { return v.toFixed(1); }) +
+          '</div>';
+      }
+    }
+  }
+
+  const seasonCompareHtml = seasonStats.length < 2 ? '' :
+    '<div class="card"><div class="card-title">Season by Season</div>' +
+    atThisPointHtml +
+    seasonStats.map((s) => {
+      const currentTag = (currentSeasonName && s.key === currentSeasonName) ? '<span class="szn-current-tag">Current</span>' : '';
+      return '<div class="szn-row"><div class="szn-name">'+esc(s.key)+currentTag+'</div><div class="szn-stats">' +
+        '<div class="szn-stat"><span class="v">'+s.points+'</span><span class="l">Points</span></div>' +
+        '<div class="szn-stat"><span class="v">'+s.won+'-'+s.lost+'</span><span class="l">W-L</span></div>' +
+        '<div class="szn-stat"><span class="v">'+(s.avg>0?s.avg.toFixed(1):'-')+'</span><span class="l">Avg</span></div>' +
+        '<div class="szn-stat"><span class="v">'+s.s180+'</span><span class="l">180s</span></div>' +
+      '</div></div>';
+    }).join('') +
+    '</div>';
+
+  let head, statsHtml, formTrendHtml;
+  if (p) {
+    const sorted = [...league].sort((a,b) => b.pts - a.pts || b.diff - a.diff || b.lf - a.lf);
+    const pos = sorted.findIndex(x => x.name === name) + 1;
+    head = '<div class="profile-head"><div><div class="profile-name">'+esc(name)+getFlag(name)+'</div><div class="profile-pos">Position '+pos+' of '+sorted.length+(currentSeasonName ? ' \u00b7 '+esc(currentSeasonName) : '')+'</div></div></div>';
+
+    // Primary standing (points, W-L, avg) is what actually determines where
+    // you finish in the league, so it gets a bigger, higher-contrast row;
+    // the rest are context, not the headline, so they sit smaller below --
+    // instead of 7 boxes all reading as equally important. Sept 2026.
+    statsHtml = '<div class="card">' +
+      '<div class="stat-primary">' +
+        '<div class="sp-box"><div class="v">'+p.pts+'</div><div class="l">Points</div></div>' +
+        '<div class="sp-box"><div class="v">'+p.won+'-'+p.lost+'</div><div class="l">W-L</div></div>' +
+        '<div class="sp-box"><div class="v">'+(p.avg>0?p.avg.toFixed(1):'-')+'</div><div class="l">Avg</div></div>' +
+      '</div>' +
+      '<div class="stat-secondary">' +
+        '<div class="ss-box"><div class="v">'+(p.highAvg>0?p.highAvg.toFixed(1):'-')+'</div><div class="l">Best Avg</div></div>' +
+        '<div class="ss-box"><div class="v">'+p.s180+'</div><div class="l">180s</div></div>' +
+        '<div class="ss-box"><div class="v">'+(p.highCheckout||'-')+'</div><div class="l">Hi-Checkout</div></div>' +
+      '</div>' +
+    '</div>';
+    // Recent Form and Average Trend say related things (how you've been
+    // doing lately) so they're one card now, not two -- Sept 2026.
+    const formTrendTitle = '<div class="card-title">Form &amp; Trend'+(currentSeasonName?' \u00b7 '+esc(currentSeasonName):'')+'</div>';
+    formTrendHtml = '<div class="card">' + formTrendTitle +
+      (form.length
+        ? '<div class="form-row">'+form.map(r=>'<div class="form-dot2 '+r+'">'+(r==='w'?'W':'L')+'</div>').join('')+'</div>'
+        : '<div class="profile-archived-note">No completed games yet'+(currentSeasonName?' in '+esc(currentSeasonName):'')+'.</div>') +
+      (trendPts.length > 1
+        ? trendChart(trendPts)
+        : (trendPts.length === 1
+            ? '<div class="profile-archived-note">One game in so far \u2014 the trend line needs at least two points to draw.</div>'
+            : '')) +
+    '</div>';
+  } else {
+    head = '<div class="profile-head"><div><div class="profile-name">'+esc(name)+getFlag(name)+'</div><div class="profile-pos">Not on '+(currentSeasonName?esc(currentSeasonName)+'\u2019s':'this season\u2019s')+' table</div></div></div>';
+    statsHtml = '<div class="card"><div class="profile-archived-note">'+esc(name)+' isn\u2019t playing'+(currentSeasonName?' in '+esc(currentSeasonName):' this season')+' \u2014 their past results are still below.</div></div>';
+    formTrendHtml = '';
+  }
+
+  // Overview/History split -- everything's still one tap away, but the page
+  // you land on by default is roughly half as long. Sept 2026, "lot of good
+  // stats but looks cluttered".
+  const historyHtml = seasonCompareHtml +
+    '<div class="card"><div class="card-title">Game Log</div>' + (gamelogHtml || '<div class="empty">No games played yet.</div>') + '</div>';
+  const segHtml = '<div class="seg">' +
+    '<div class="seg-btn active" onclick="showProfileTab(\'overview\')">Overview</div>' +
+    '<div class="seg-btn" onclick="showProfileTab(\'history\')">History</div>' +
+  '</div>';
+
+  el.innerHTML = head + segHtml +
+    '<div id="profTabOverview">' + statsHtml + formTrendHtml + '</div>' +
+    '<div id="profTabHistory" style="display:none">' + historyHtml + '</div>';
+}
+function showProfileTab(tab) {
+  const ov = document.getElementById('profTabOverview');
+  const hi = document.getElementById('profTabHistory');
+  if (!ov || !hi) return;
+  ov.style.display = tab === 'overview' ? 'block' : 'none';
+  hi.style.display = tab === 'history' ? 'block' : 'none';
+  document.querySelectorAll('#profileContent .seg-btn').forEach(function(b) {
+    b.classList.toggle('active', b.textContent.trim().toLowerCase() === tab);
+  });
+}
+// Interactive per-game average trend. Points that include a 180 render as a
+// bigger red dot; tapping any point shows that game's average + 180 count.
+function trendChart(pts) {
+  const w = 280, h = 60, padX = 8, padY = 8;
+  const avgs = pts.map(p => p.avg);
+  const min = Math.min(...avgs), max = Math.max(...avgs);
+  const range = (max - min) || 1;
+  const step = (w - padX*2) / (pts.length - 1 || 1);
+  const coords = pts.map((p,i) => ({
+    x: padX + i*step,
+    y: h - padY - ((p.avg - min) / range) * (h - padY*2),
+    week: p.week, seasonWeek: p.seasonWeek, opp: p.opp, avg: p.avg, t180: p.t180
+  }));
+  const line = coords.map(c => c.x+','+c.y).join(' ');
+  // Total on-screen length of the polyline, so stroke-dasharray/offset can
+  // draw it in over DRAW_MS rather than snapping to fully-drawn instantly.
+  const DRAW_MS = 900;
+  let lineLen = 0;
+  for (let i = 1; i < coords.length; i++) {
+    lineLen += Math.hypot(coords[i].x - coords[i-1].x, coords[i].y - coords[i-1].y);
+  }
+  const dots = coords.map((c,i) => {
+    const cls = c.t180 > 0 ? 'tp-dot-180' : 'tp-dot';
+    const r = 3.5;
+    // Each dot pops in roughly when the drawing line reaches its x
+    // position, so the whole thing reads as one continuous reveal.
+    const delay = coords.length > 1 ? Math.round((i / (coords.length - 1)) * DRAW_MS) : 0;
+    return '<circle class="'+cls+' tp-anim" style="animation-delay:'+delay+'ms" data-idx="'+i+'" cx="'+c.x+'" cy="'+c.y+'" r="'+r+'"/>' +
+           '<circle class="tp-hit" data-idx="'+i+'" cx="'+c.x+'" cy="'+c.y+'" r="11" onclick="onTrendDotClick(this)"/>';
+  }).join('');
+  const dataAttr = esc(JSON.stringify(coords));
+  return '<div class="trend-wrap" data-points="'+dataAttr+'">' +
+    '<svg class="sparkline trend-chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">' +
+      '<polyline class="trend-line-anim" points="'+line+'" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ' +
+        'style="stroke-dasharray:'+lineLen+';stroke-dashoffset:'+lineLen+';animation-duration:'+DRAW_MS+'ms"/>' +
+      dots +
+    '</svg>' +
+    '<div class="trend-detail" id="trendDetail">Tap a point to see that game’s average and 180s.</div>' +
+    '<div class="trend-legend"><span><i class="gold"></i>Game average</span><span><i class="acc"></i>180 hit</span></div>' +
+  '</div>';
+}
+function onTrendDotClick(el) {
+  const wrap = el.closest('.trend-wrap');
+  const idx = Number(el.getAttribute('data-idx'));
+  const pts = JSON.parse(wrap.getAttribute('data-points'));
+  const p = pts[idx];
+  if (!p) return;
+  wrap.querySelectorAll('.tp-active').forEach(d => d.classList.remove('tp-active'));
+  wrap.querySelectorAll('circle[data-idx="'+idx+'"]').forEach(d => {
+    if (d.classList.contains('tp-dot') || d.classList.contains('tp-dot-180')) d.classList.add('tp-active');
+  });
+  const detail = document.getElementById('trendDetail');
+  const t180Html = p.t180 > 0 ? '<span class="td-180">'+p.t180+'× 180</span>' : '<span style="color:var(--muted)">No 180s</span>';
+  detail.innerHTML = '<span class="td-main">Wk '+(p.seasonWeek || p.week)+' vs '+esc(p.opp)+' — Avg '+p.avg.toFixed(1)+'</span>' + t180Html;
+}
+
+// ── H2H ────────────────────────────────────────────────────────────
+// Player B's list only ever shows opponents that player A has actually
+// faced in a completed fixture — no point offering pairings that haven't
+// happened yet.
+function h2hOpponentsOf(name) {
+  const seen = {};
+  fixtures.forEach(f => {
+    if (!f.done) return;
+    if (f.p1 === name) seen[f.p2] = true;
+    else if (f.p2 === name) seen[f.p1] = true;
+  });
+  return Object.keys(seen).sort((a,b)=>a.localeCompare(b));
+}
+// Fixtures are read top-to-bottom from the sheet, i.e. in the order the
+// weeks were actually played (across season boundaries too) -- so
+// scanning backwards from the end finds player A's most recent
+// completed match without needing to compare week numbers, which reset
+// every season.
+function h2hMostRecentOpponent(name) {
+  for (let i = fixtures.length - 1; i >= 0; i--) {
+    const f = fixtures[i];
+    if (!f.done) continue;
+    if (f.p1 === name) return f.p2;
+    if (f.p2 === name) return f.p1;
+  }
+  return null;
+}
+function populateH2HOpponents() {
+  const a = document.getElementById('h2hA').value;
+  const bSel = document.getElementById('h2hB');
+  const opponents = h2hOpponentsOf(a);
+  if (!opponents.length) {
+    bSel.innerHTML = '<option value="">No matches played yet</option>';
+    bSel.disabled = true;
+    return;
+  }
+  bSel.disabled = false;
+  bSel.innerHTML = opponents.map(n => '<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  // Default to the opponent A most recently played, not just whoever's
+  // alphabetically first -- with a rotating cast of opponents through a
+  // season, always landing on the same name every time you opened H2H
+  // stopped being useful. Sept 2026.
+  const recent = h2hMostRecentOpponent(a);
+  bSel.value = (recent && opponents.includes(recent)) ? recent : opponents[0];
+}
+function populateH2HSelects() {
+  const names = league.map(p => p.name).sort((a,b)=>a.localeCompare(b));
+  const opts = names.map(n => '<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  document.getElementById('h2hA').innerHTML = opts;
+  document.getElementById('h2hA').value = me && names.includes(me) ? me : names[0];
+  populateH2HOpponents();
+  document.getElementById('h2hA').onchange = function() { populateH2HOpponents(); renderH2HResult(); };
+  document.getElementById('h2hB').onchange = renderH2HResult;
+}
+function renderH2H() { populateH2HSelects(); renderH2HResult(); }
+// Player-level career stats (avg, 180s, checkouts, quickest leg) already
+// live on the `league` rows built server-side by getLeagueTable() -- no
+// need to recompute them here, just look the two players up in it.
+function h2hFindPlayer(name) { return league.find(function(p) { return p.name === name; }); }
+// Last 5 completed results for a player, current season only -- mirrors
+// the Recent Form logic on the TV dashboard (dashboard.html renderTable),
+// just scoped to one player instead of the whole table.
+function h2hFormFor(name) {
+  const list = fixtures.filter(function(f) {
+    return f.done && (!currentSeasonName || f.season === currentSeasonName) && (f.p1 === name || f.p2 === name);
+  }).sort(function(x, y) { return x.week - y.week; });
+  return list.slice(-5).map(function(f) {
+    const isP1 = f.p1 === name;
+    const myScore = isP1 ? f.s1 : f.s2, oppScore = isP1 ? f.s2 : f.s1;
+    return myScore > oppScore ? 'W' : 'L';
+  });
+}
+function h2hTapeRow(label, va, vb, fmt, higherBetter) {
+  const av = va > 0 ? va : null, bv = vb > 0 ? vb : null;
+  const aBetter = av != null && bv != null && (higherBetter ? av > bv : av < bv);
+  const bBetter = av != null && bv != null && (higherBetter ? bv > av : bv < av);
+  const aText = av != null ? fmt(av) : '–';
+  const bText = bv != null ? fmt(bv) : '–';
+  return '<div class="h2h-tape-row">' +
+    '<span class="h2h-tape-val left' + (aBetter ? ' better' : '') + '">' + aText + '</span>' +
+    '<span class="h2h-tape-label">' + label + '</span>' +
+    '<span class="h2h-tape-val right' + (bBetter ? ' better' : '') + '">' + bText + '</span>' +
+  '</div>';
+}
+function h2hFormDots(arr) {
+  if (!arr.length) return '<span style="color:var(--muted);font-size:12px">–</span>';
+  return '<span class="h2h-tape-form">' + arr.map(function(r) { return '<span class="fdot ' + (r === 'W' ? 'fw' : 'fl') + '"></span>'; }).join('') + '</span>';
+}
+function renderH2HResult() {
+  const a = document.getElementById('h2hA').value, b = document.getElementById('h2hB').value;
+  const el = document.getElementById('h2hContent');
+  if (!b) { el.innerHTML = '<div class="empty">'+esc(a)+' hasn\'t played anyone in the league yet.</div>'; return; }
+  if (a === b) { el.innerHTML = '<div class="empty">Pick two different players.</div>'; return; }
+
+  const pa = h2hFindPlayer(a), pb = h2hFindPlayer(b);
+  let tapeHtml = '';
+  if (pa && pb) {
+    tapeHtml = '<div class="card-title">Tale of the Tape</div>' +
+      h2hTapeRow('Season Avg', pa.avg, pb.avg, function(v) { return v.toFixed(1); }, true) +
+      h2hTapeRow('180s', pa.s180, pb.s180, function(v) { return String(v); }, true) +
+      h2hTapeRow('Highest Checkout', pa.highCheckout, pb.highCheckout, function(v) { return String(v); }, true) +
+      h2hTapeRow('Quickest Leg (darts)', pa.quickestLeg, pb.quickestLeg, function(v) { return String(v); }, false) +
+      '<div class="h2h-tape-row"><span class="h2h-tape-val left">' + h2hFormDots(h2hFormFor(a)) + '</span><span class="h2h-tape-label">Form</span><span class="h2h-tape-val right">' + h2hFormDots(h2hFormFor(b)) + '</span></div>';
+  }
+
+  const meetings = fixtures.filter(f => f.done && ((f.p1===a&&f.p2===b)||(f.p1===b&&f.p2===a))).sort((x,y)=>y.week-x.week);
+  let winsA = 0, winsB = 0;
+  // Compact 4-stat mini grid per meeting, reusing the same blue/accent
+  // color language as the Tale of the Tape above -- replaces two jammed
+  // "Avg X . 180s Y . Hi-Co Z . Qkst W" text lines, which read as a wall
+  // of text (Dale, Oct 2026 -- "not looking good at all").
+  const h2hMiniStat = function(label, va, vb) {
+    return '<div class="h2h-mini-stat"><span class="h2h-mini-label">' + label + '</span>' +
+      '<div class="h2h-mini-vals"><span class="a">' + va + '</span><span class="b">' + vb + '</span></div></div>';
+  };
+  const rows = meetings.map(f => {
+    const aIsP1 = f.p1 === a;
+    const scoreA = aIsP1 ? f.s1 : f.s2, scoreB = aIsP1 ? f.s2 : f.s1;
+    const aWin = scoreA > scoreB;
+    if (aWin) winsA++; else winsB++;
+    const wkLabel = (f.season ? f.season + ' · ' : '') + 'Week ' + (f.seasonWeek || f.week);
+    const avgA = aIsP1?f.a1:f.a2, avgB = aIsP1?f.a2:f.a1;
+    const t180A = Number((aIsP1?f.e1:f.e2) || 0), t180B = Number((aIsP1?f.e2:f.e1) || 0);
+    const hcA = aIsP1?f.hc1:f.hc2, hcB = aIsP1?f.hc2:f.hc1;
+    const qlA = aIsP1?f.ql1:f.ql2, qlB = aIsP1?f.ql2:f.ql1;
+    const hasStats = (f.a1>0||f.a2>0||f.hc1>0||f.hc2>0||f.ql1>0||f.ql2>0||f.e1>0||f.e2>0);
+    const statsHtml = hasStats
+      ? '<div class="h2h-meeting-stats-mini">' +
+          h2hMiniStat('Avg', avgA > 0 ? avgA.toFixed(1) : '–', avgB > 0 ? avgB.toFixed(1) : '–') +
+          h2hMiniStat('180s', t180A, t180B) +
+          h2hMiniStat('Hi-Co', hcA > 0 ? hcA : '–', hcB > 0 ? hcB : '–') +
+          h2hMiniStat('Qkst', qlA > 0 ? qlA : '–', qlB > 0 ? qlB : '–') +
+        '</div>'
+      : '';
+    return '<div class="h2h-meeting ' + (aWin ? 'a-win' : 'b-win') + '"><div class="h2h-meeting-top"><span>'+esc(wkLabel)+'</span><span>'+scoreA+' – '+scoreB+'</span></div>' + statsHtml + '</div>';
+  }).join('');
+  const historyHtml = meetings.length
+    ? '<button class="h2h-history-toggle" onclick="toggleH2HHistory()">' +
+        '<span>Match History (' + meetings.length + ')</span>' +
+        '<span class="h2h-history-chevron" id="h2hHistoryChevron">▾</span>' +
+      '</button>' +
+      '<div class="h2h-history-list" id="h2hHistoryList" style="display:none">' + rows + '</div>'
+    : '<div class="empty">These two haven\'t played each other yet.</div>';
+  el.innerHTML = tapeHtml +
+    '<div class="' + (tapeHtml ? 'h2h-divider' : '') + '"><div class="card-title">Head to Head</div>' +
+    '<div class="h2h-score-big"><span class="a">'+winsA+'</span> — <span class="b">'+winsB+'</span></div>' +
+    historyHtml +
+    '</div>';
+}
+
+// Collapsed by default so the games-history wall of text doesn't dominate
+// the screen -- toggled open on demand. (Dale, Oct 2026.)
+function toggleH2HHistory() {
+  const list = document.getElementById('h2hHistoryList');
+  const chev = document.getElementById('h2hHistoryChevron');
+  if (!list) return;
+  const opening = list.style.display === 'none';
+  list.style.display = opening ? 'flex' : 'none';
+  if (chev) chev.textContent = opening ? '▴' : '▾';
+}
+
+// ── Calendar ───────────────────────────────────────────────────────
+function categorizeEvent(comment) {
+  const c = (comment || '').toLowerCase();
+  if (/\bfinals?\s*night\b/.test(c)) return 'finals';
+  if (/\bmajor\b/.test(c)) return 'majors';
+  // "GW1", "game week", and this league's "Season 3 Week 1" phrasing all
+  // mean the same thing — a numbered week fixture, not a one-off event.
+  if (/\bgw\d*\b/.test(c) || /\bgame\s*week\b/.test(c) || /\bweek\s*\d+\b/.test(c)) return 'gw';
+  if (/\bquiz\b|\bfundraiser\b/.test(c)) return 'quiz';
+  if (/\bchristmas\b|\bxmas\b/.test(c)) return 'christmas';
+  if (/\bmeeting\b/.test(c)) return 'meeting';
+  if (/\bregistration\b|\bdeadline\b/.test(c)) return 'deadline';
+  return 'other';
+}
+// One entry per category — icon shown in the tapped-day detail panel
+// (grid cells stay colour-dots; there isn't room for a real glyph at 5px).
+const CAL_CAT_META = {
+  gw:        { icon: '\u{1F3AF}', label: 'Game Week'    },
+  finals:    { icon: '\u{1F3C6}', label: 'Finals Night'  },
+  majors:    { icon: '\u{1F451}', label: 'Major'         },
+  quiz:      { icon: '\u{1F9E0}', label: 'Quiz Night'    },
+  christmas: { icon: '\u{1F384}', label: 'Christmas'     },
+  meeting:   { icon: '\u{1F4CB}', label: 'Meeting'       },
+  deadline:  { icon: '\u{23F3}',  label: 'Deadline'      },
+  other:     { icon: '\u{1F4CC}', label: 'Event'         }
+};
+const CAL_CAT_PRIORITY = ['finals','majors','gw','deadline','meeting','quiz','christmas','other'];
+function renderCalendar() {
+  if (calViewYear === null) {
+    const now = new Date();
+    calViewYear = now.getFullYear();
+    calViewMonth = now.getMonth();
+  }
+  document.getElementById('calMonthLabel').textContent = CAL_MONTH_NAMES[calViewMonth] + ' ' + calViewYear;
+  const byDate = {};
+  calendarData.forEach(ev => {
+    if (!ev.dateISO) return;
+    (byDate[ev.dateISO] = byDate[ev.dateISO] || []).push(ev.comment);
+  });
+  const firstOfMonth    = new Date(calViewYear, calViewMonth, 1);
+  const startOffset     = (firstOfMonth.getDay() + 6) % 7;
+  const daysInMonth     = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const daysInPrevMonth = new Date(calViewYear, calViewMonth, 0).getDate();
+  const now = new Date();
+  const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  let html = '';
+  for (let i = 0; i < totalCells; i++) {
+    const dayNum = i - startOffset + 1;
+    if (dayNum < 1) {
+      html += '<div class="cal-cell pad">' + (daysInPrevMonth + dayNum) + '</div>';
+    } else if (dayNum > daysInMonth) {
+      html += '<div class="cal-cell pad">' + (dayNum - daysInMonth) + '</div>';
+    } else {
+      const iso = calViewYear + '-' + String(calViewMonth + 1).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+      const evs = byDate[iso];
+      let cls = 'cal-cell';
+      let attrs = '';
+      let dotHtml = '';
+      if (evs && evs.length) {
+        const cats = evs.map(categorizeEvent);
+        const cat  = CAL_CAT_PRIORITY.find(c => cats.includes(c)) || 'other';
+        cls += ' has-event';
+        attrs = ' onclick="selectCalDay(\'' + iso + '\')"';
+        // Redesigned Sept 2026: a small dot instead of a full-cell tint +
+        // corner emoji -- see renderCalLegend() for the colour key.
+        dotHtml = '<span class="cal-dot dot-' + cat + '"></span>';
+      }
+      if (iso === todayIso) cls += ' today';
+      if (iso === calSelectedIso) cls += ' selected';
+      html += '<div class="' + cls + '"' + attrs + '>' + dayNum + dotHtml + '</div>';
+    }
+  }
+  document.getElementById('calGrid').innerHTML = html;
+  renderCalLegend();
+  renderCalDetail();
+  renderUpcomingList();
+}
+// Legend only lists categories that actually appear somewhere on the
+// calendar, rather than a fixed list that used to only cover 3 of the 8
+// real categories -- Sept 2026 ("calendar needs to be more visual").
+function renderCalLegend() {
+  const el = document.getElementById('calLegend');
+  if (!el) return;
+  const seen = new Set();
+  calendarData.forEach(ev => seen.add(categorizeEvent(ev.comment)));
+  const cats = CAL_CAT_PRIORITY.filter(c => seen.has(c));
+  if (!cats.length) { el.innerHTML = ''; return; }
+  el.innerHTML = cats.map(c => {
+    const meta = CAL_CAT_META[c] || CAL_CAT_META.other;
+    return '<span class="chip"><span class="dot dot-' + c + '"></span>' + esc(meta.label) + '</span>';
+  }).join('');
+}
+// Quick-scan list of what's coming up without having to page through the
+// month grid to find it -- Sept 2026.
+function renderUpcomingList() {
+  const el = document.getElementById('calUpcoming');
+  if (!el) return;
+  const now = new Date();
+  const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const byDate = {};
+  calendarData.forEach(ev => {
+    if (!ev.dateISO || ev.dateISO < todayIso) return;
+    (byDate[ev.dateISO] = byDate[ev.dateISO] || []).push(ev.comment);
+  });
+  const dates = Object.keys(byDate).sort().slice(0, 5);
+  if (!dates.length) { el.innerHTML = '<div class="upcoming-empty">Nothing else on the calendar right now.</div>'; return; }
+  el.innerHTML = dates.map(iso => {
+    const d = new Date(iso + 'T00:00:00');
+    const dd = d.getDate();
+    const mm = d.toLocaleDateString('en-GB', { month: 'short' });
+    const comments = byDate[iso].filter(Boolean);
+    const cat = CAL_CAT_PRIORITY.find(c => comments.map(categorizeEvent).includes(c)) || 'other';
+    const meta = CAL_CAT_META[cat] || CAL_CAT_META.other;
+    const text = comments.length ? comments.join(' \u00b7 ') : meta.label;
+    return '<div class="up-item"><div class="up-date"><div class="dd">' + dd + '</div><div class="mm">' + esc(mm) + '</div></div>' +
+      '<span class="up-emoji">' + meta.icon + '</span><span class="up-text">' + esc(text) + '</span></div>';
+  }).join('');
+}
+function calNav(dir) {
+  calViewMonth += dir;
+  if (calViewMonth < 0)  { calViewMonth = 11; calViewYear--; }
+  if (calViewMonth > 11) { calViewMonth = 0;  calViewYear++; }
+  renderCalendar();
+}
+function calToday() {
+  const now = new Date();
+  calViewYear = now.getFullYear();
+  calViewMonth = now.getMonth();
+  renderCalendar();
+}
+function selectCalDay(iso) {
+  calSelectedIso = iso;
+  renderCalendar();
+}
+function renderCalDetail() {
+  const el = document.getElementById('calDetail');
+  if (!calSelectedIso) { el.innerHTML = 'Tap a marked day to see what’s on.'; return; }
+  const evs = calendarData.filter(ev => ev.dateISO === calSelectedIso).map(ev => ev.comment).filter(Boolean);
+  const d = new Date(calSelectedIso + 'T00:00:00');
+  const dateLabel = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (!evs.length) { el.innerHTML = '<div class="cd-date">' + esc(dateLabel) + '</div><div class="cd-empty">Nothing on this day.</div>'; return; }
+  el.innerHTML = '<div class="cd-date">' + esc(dateLabel) + '</div>' + evs.map(c => {
+    const meta = CAL_CAT_META[categorizeEvent(c)] || CAL_CAT_META.other;
+    return '<div class="cd-event"><span class="cd-event-icon">' + meta.icon + '</span>' + esc(c) + '</div>';
+  }).join('');
+}
+
+// Apps Script has no server push, so instead of blindly reloading/re-rendering
+// every 30s (disruptive — resets scroll/selection whether or not anything
+// changed), poll a cheap "did the data change" signal often and only do the
+// full reload when a score has actually been saved.
+var lastDataVersion = null;
+function pollDataVersion() {
+  if (!me) return;
+  google.script.run.withSuccessHandler(function(v) {
+    if (lastDataVersion === null) { lastDataVersion = v; return; }
+    if (v !== lastDataVersion) { lastDataVersion = v; loadData(true); }
+  }).withFailureHandler(function(){}).getDataVersion();
+}
+boot();
+setInterval(pollDataVersion, 5000);
+// Safety net in case a change signal is ever missed (e.g. cache eviction).
+setInterval(function() { if (me) loadData(true); }, 180000);
+</script>
+</body>
+</html>

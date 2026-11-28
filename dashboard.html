@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en" data-auto-update="1" data-swr="getData">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Murrayfield Wanderers Darts League</title>
+
+<meta name="theme-color" content="#05060a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta property="og:title"       content="Murrayfield Wanderers Darts League"/>
+<meta property="og:description" content="Live league table, fixtures &amp; results for Murrayfield Wanderers Darts League."/>
+<meta property="og:type"        content="website"/>
+<meta property="og:url"         content="https://dalewalker89-bot.github.io/darts-league/dashboard.html"/>
+<meta property="og:image"       content="https://flagcdn.com/w320/gb-sct.png"/>
+<meta property="og:image:width" content="320"/>
+<meta property="og:image:height" content="240"/>
+<meta property="og:site_name"   content="Murrayfield Wanderers Darts League"/>
+<meta name="twitter:card"       content="summary_large_image"/>
+<meta name="twitter:title"      content="Murrayfield Wanderers Darts League"/>
+<meta name="twitter:description" content="Live league table, fixtures &amp; results."/>
+<meta name="twitter:image"      content="https://flagcdn.com/w320/gb-sct.png"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="apple-touch-icon" href="icons/icon-180.png"/>
+<script src="config.js"></script>
+<script src="js/gas-bridge.js"></script>
+<script src="js/pwa.js" defer></script>
+<style>
+:root {
+  /* Capped at the app's own three surface tiers -- bg / card / card2 --
+     nothing on the TV goes lighter than the app's card2, matching it exactly
+     rather than inventing a brighter fourth tier the app doesn't have. */
+  --bg:      #0a0b0f;
+  --panel:   #0a0b0f;
+  --panel2:  #14161d;
+  --panel3:  #1b1e28;
+  --accent:  #e0264f;
+  --accent-glow: rgba(224,38,79,0.35);
+  --gold:    #f0b429;
+  --gold-glow: rgba(240,180,41,0.3);
+  --green:   #2fbf71;
+  --text:    #f2f3f6;
+  --muted:   #9aa1b2;
+  --border:  rgba(255,255,255,0.08);
+  --top10bg: #1b1e28;
+  --marker:  #ffffff;
+  --next-game-bg: #1b1e28;
+  --next-game-border: rgba(240,180,41,0.32);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; font-family: Barlow, sans-serif;
+  background: var(--bg); color: var(--text); overflow: hidden;
+}
+body {
+  background:
+    radial-gradient(ellipse 1100px 560px at 12% -12%, rgba(225,29,72,0.09), transparent 60%),
+    radial-gradient(ellipse 900px 500px at 102% 0%, rgba(245,197,24,0.06), transparent 58%),
+    var(--bg);
+}
+.layout { display: flex; flex-direction: column; height: 100vh; position: relative; }
+
+/* ── HEADER ── */
+.header {
+  flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 22px;
+  background: linear-gradient(180deg, #0d0f17, #0a0c12 92%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  gap: 10px;
+}
+.header::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, rgba(225,29,72,0.15) 55%, transparent 85%);
+}
+.title {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 22px;
+  font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+  color: #ffffff; white-space: nowrap; flex-shrink: 0;
+  display: flex; align-items: center; gap: 11px;
+}
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, #2c1420, #12141a 72%);
+  border: 1px solid rgba(225,29,72,0.45);
+  font-size: 15px;
+  box-shadow: 0 0 14px rgba(225,29,72,0.28), inset 0 0 8px rgba(0,0,0,0.55);
+}
+.title .red { color: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.live { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; letter-spacing: 0.5px; color: var(--text); }
+.dot  { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,0.7); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { opacity:.25; } }
+#clock { font-family: "Barlow Condensed", sans-serif; font-size: 18px; letter-spacing: 1px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.header-week {
+  font-family: "Barlow Condensed", sans-serif; font-size: 13px; font-weight: 800;
+  letter-spacing: 1px; color: var(--gold); background: rgba(245,197,24,0.12);
+  border: 1px solid rgba(245,197,24,0.3); border-radius: 5px; padding: 3px 10px;
+}
+.sync-status { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.sync-dot.err  { background: var(--accent); }
+.sync-dot.wait { background: var(--gold); animation: pulse 1s infinite; }
+
+/* ── KPI STRIP — 6 tiles ── */
+.strip {
+  flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  gap: 10px; padding: 12px 18px; background: var(--panel2); border-bottom: 1px solid var(--border);
+}
+.stat {
+  text-align: center; min-width: 0;
+  display: flex; flex-direction: column; gap: 6px; justify-content: center;
+  background: linear-gradient(165deg, var(--panel3), var(--panel2));
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 8px 9px; position: relative; overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+}
+/* Each tile sets --acc / --acc-glow inline (see the strip markup below) so
+   one rule drives every tile's accent colour instead of one CSS rule per
+   metric. "Refined" mockup option Dale picked, Sept 2026. */
+.stat::after {
+  content: ''; position: absolute; top: 0; left: 10px; right: 10px; height: 2px;
+  border-radius: 0 0 2px 2px; background: var(--acc, var(--gold));
+  box-shadow: 0 0 8px var(--acc-glow, var(--gold-glow));
+}
+.stat-head { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.stat-icon { font-size: 12px; line-height: 1; }
+.stat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
+.stat-leader-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; }
+.stat-crown { font-size: 15px; filter: drop-shadow(0 0 4px var(--acc-glow, var(--gold-glow))); }
+.stat-single { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.stat-single .v {
+  font-family: "Barlow Condensed", sans-serif; font-size: 22px;
+  font-weight: 900; line-height: 1; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; font-variant-numeric: tabular-nums; color: var(--text);
+}
+.stat-sub { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+.top3-wrap {
+  display: flex; flex-direction: column; gap: 3px; width: 100%;
+}
+.top3-row {
+  display: flex; align-items: center; gap: 5px; font-size: 11px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden;
+}
+.top3-rank {
+  font-size: 11px; flex-shrink: 0; width: 14px; text-align: center;
+}
+.top3-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--text); flex: 1; text-align: left;
+}
+.top3-row:first-child .top3-name { color: #ffffff; }
+.top3-val { font-weight: 800; color: var(--acc, var(--gold)); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+#s-leader-wrap {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  font-family: "Barlow Condensed", sans-serif; font-size: 20px;
+  font-weight: 900; line-height: 1; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── MAIN CONTENT ── */
+.content {
+  flex: 1; display: grid; grid-template-columns: 66.666% 33.333%; min-height: 0; overflow: hidden;
+}
+
+/* ── TABLE PANEL ── */
+.table-panel { display: flex; flex-direction: column; border-right: 1px solid var(--border); min-height: 0; overflow: hidden; }
+.panel-header {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  font-family: "Barlow Condensed", sans-serif; padding: 8px 14px; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--panel2);
+}
+.panel-header-actions { display: flex; align-items: center; gap: 8px; }
+.scroll-controls { display: flex; align-items: center; gap: 6px; }
+.scroll-btn {
+  background: none; border: 1px solid var(--border); border-radius: 5px;
+  color: var(--muted); font-size: 11px; padding: 3px 8px; cursor: pointer;
+  transition: all 0.15s; font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.5px;
+}
+.scroll-btn:hover  { border-color: var(--gold); color: var(--gold); }
+.scroll-btn.active { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.1); }
+.table-scroll { flex: 1; overflow-y: scroll; overflow-x: auto; min-height: 0; }
+.table-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.table-scroll::-webkit-scrollbar-track { background: var(--panel2); }
+.table-scroll::-webkit-scrollbar-thumb { background: var(--panel3); border-radius: 3px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 5px; text-align: center; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th {
+  background: var(--panel2); border-bottom: 1px solid var(--border); font-family: "Barlow Condensed", sans-serif; font-size: 11px;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; z-index: 5;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.03);
+}
+td:nth-child(2) { text-align: left; padding-left: 8px; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:hover { background: var(--panel3); }
+tbody tr.top10 {
+  background: linear-gradient(90deg, rgba(245,197,24,0.055), transparent 45%), var(--top10bg);
+  border-left: 2px solid rgba(245,197,24,0.3);
+}
+tbody tr.top10:hover { background: var(--panel3); }
+
+.player-name-btn { cursor: pointer; padding: 1px 4px; border-radius: 3px; transition: background 0.12s, color 0.12s; font-weight: 500; }
+.player-name-btn:hover  { color: var(--gold); background: rgba(245,197,24,0.1); }
+.player-name-btn.active { color: var(--gold); background: rgba(245,197,24,0.15); font-weight: 700; }
+
+tbody tr.divider-row td { padding: 0; border-bottom: none; }
+tbody tr.divider-row td div { border-top: 2px dashed rgba(225,29,72,0.4); margin: 0 4px; height: 0; }
+th.sep-col, td.sep-col { width: 8px; min-width: 8px; padding: 0; background: rgba(255,255,255,0.035); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+th.sep-col { background: var(--panel2); }
+
+.medal { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; font-family: "Barlow Condensed", sans-serif; font-size: 10px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+.m1 { background: linear-gradient(135deg,#ffe27a,#f5c518); color: #241800; }
+.m2 { background: linear-gradient(135deg,#eef2f6,#a8b2bd); color: #15181c; }
+.m3 { background: linear-gradient(135deg,#e3986b,#cd7f32); color: #2a1400; }
+.mN { display: inline-flex; align-items: center; justify-content: center; width: 19px; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.pts    { font-family: "Barlow Condensed", sans-serif; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #a8183a, #6b0c26); padding: 3px 10px; border-radius: 20px; box-shadow: 0 2px 8px rgba(225,29,72,0.35); display: inline-block; }
+.cavg   { color: #a3e635; }
+.c180   { color: var(--gold); }
+.chico  { color: #fb923c; }
+.cql    { color: #38bdf8; }
+.pos-ld { color: var(--green); }
+.neg-ld { color: var(--accent); }
+
+/* ── FORM DOTS ── */
+.form-dots { display: inline-flex; flex-direction: row; gap: 2px; align-items: center; }
+.fdot-wrap { position: relative; display: inline-flex; }
+.fdot   { display: inline-block; width: 7px; height: 7px; border-radius: 50%; cursor: default; }
+.fw     { background: var(--green); box-shadow: 0 0 4px rgba(34,197,94,0.6); }
+.fl     { background: var(--accent); box-shadow: 0 0 4px rgba(225,29,72,0.6); }
+
+/* ── CUSTOM TOOLTIP ── */
+.tip {
+  position: fixed; z-index: 9999;
+  background: #1e2540; border: 1px solid rgba(245,197,24,0.35);
+  color: var(--text);
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 12px; letter-spacing: 0.3px;
+  padding: 5px 9px; border-radius: 6px;
+  pointer-events: none; white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.1s;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+}
+.tip.show { opacity: 1; }
+
+/* ── W/L TOOLTIP CELLS ── */
+.wl-cell { cursor: default; }
+
+.up     { color: var(--green);  font-size: 9px; font-weight: 700; }
+.down   { color: var(--accent); font-size: 9px; font-weight: 700; }
+/* Fixed-width movement slot so the position number lands in the same spot
+   on every row, whether that row has an arrow, a dash, or nothing at all --
+   previously the pos+arrow pair was centered as a unit, so its width (and
+   therefore where the number itself sat) shifted row to row. */
+.mv     { display: inline-flex; align-items: center; justify-content: flex-start; min-width: 30px; }
+.player-cell { display: flex; align-items: center; gap: 5px; }
+
+/* ── BOARDS PANEL ── */
+.boards-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; background: var(--panel); }
+.boards-scroll {
+  flex: 1 1 0; overflow-y: auto; min-height: 0; padding: 11px;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.boards-scroll::-webkit-scrollbar { width: 5px; }
+.boards-scroll::-webkit-scrollbar-track { background: var(--panel2); }
+.boards-scroll::-webkit-scrollbar-thumb { background: var(--panel3); border-radius: 3px; }
+
+.boards-sub-header { flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--panel2); border-bottom: 1px solid var(--border); }
+.week-nav-btn {
+  background: none;
+  border: 1px solid var(--border); border-radius: 5px; color: var(--muted); font-size: 12px; padding: 3px 9px; cursor: pointer;
+  font-family: "Barlow Condensed", sans-serif;
+  letter-spacing: 0.5px; transition: all 0.15s; white-space: nowrap;
+}
+.week-nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+.week-nav-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(225,29,72,0.08); }
+.week-nav-label { font-family: "Barlow Condensed", sans-serif; font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; flex: 1; text-align: center; }
+
+.filter-banner {
+  display: none; align-items: center; justify-content: space-between; padding: 6px 12px; font-size: 11px;
+  font-family: "Barlow Condensed", sans-serif;
+  letter-spacing: 0.5px;
+  color: var(--gold); background: rgba(245,197,24,0.08); border-bottom: 1px solid rgba(245,197,24,0.2);
+}
+.filter-banner.active { display: flex; }
+.filter-clear-btn { background: none; border: 1px solid rgba(245,197,24,0.3); border-radius: 4px; color: var(--gold); font-size: 10px; font-family: "Barlow Condensed", sans-serif; padding: 1px 6px; cursor: pointer; transition: background 0.12s; }
+.filter-clear-btn:hover { background: rgba(245,197,24,0.12); }
+
+/* ── BOARD CARDS ── */
+.board-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+
+.board-card-header {
+  font-family: "Barlow Condensed", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase;
+  padding: 8px 14px 8px 17px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; user-select: none;
+  background: var(--panel3); position: relative;
+}
+.board-card-header::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+
+.bh-1::before { background: #38bdf8; } .bh-1 { color: #7ec8e3; }
+.bh-2::before { background: #a78bfa; } .bh-2 { color: #c4b5fd; }
+.bh-3::before { background: #34d399; } .bh-3 { color: #86efac; }
+.bh-4::before { background: #fb923c; } .bh-4 { color: #fdba74; }
+.bh-5::before { background: #a3e635; } .bh-5 { color: #bef264; }
+.bh-6::before { background: #f472b6; } .bh-6 { color: #f9a8d4; }
+.bh-7::before { background: #2dd4bf; } .bh-7 { color: #5eead4; }
+.bh-8::before { background: #facc15; } .bh-8 { color: #fde047; }
+
+.match-block { border-bottom: 1px solid var(--border); position: relative; }
+.match-block:last-child { border-bottom: none; }
+
+.match-block.next-game {
+  background: var(--next-game-bg);
+  border-left: 2px solid rgba(245,197,24,0.45);
+}
+
+.game-time-badge {
+  display: inline-flex; align-items: center;
+  font-family: "Barlow Condensed", sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.5px; color: var(--gold);
+  background: rgba(245,197,24,0.10); border: 1px solid rgba(245,197,24,0.22);
+  border-radius: 4px; padding: 1px 5px; white-space: nowrap;
+}
+.match-block.next-game .game-time-badge {
+  background: rgba(245,197,24,0.18);
+  border-color: rgba(245,197,24,0.4);
+}
+
+.fx-row { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 6px; padding: 8px 14px 2px 17px; align-items: center; font-size: 12px; }
+.pname { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pname.winner    { color: var(--green); font-weight: 700; }
+.pname.right     { text-align: right; }
+.pname.highlight { color: var(--gold); font-weight: 700; }
+
+.fx-avg-row { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 6px; padding: 0 14px 4px 17px; font-size: 10px; color: var(--muted); }
+.fx-avg-row .av   { color: #a3e635; font-weight: 600; }
+.fx-avg-row .av-r { color: #a3e635; font-weight: 600; text-align: right; }
+.fx-avg-row .av-mid { text-align: center; font-style: italic; }
+
+.fx-score { font-family: "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 800; color: var(--gold); text-align: center; text-shadow: 0 0 12px rgba(245,197,24,0.25); }
+.fx-score.pending { font-size: 11px; color: var(--muted); font-style: italic; font-weight: 400; text-shadow: none; }
+
+.fx-meta-row {
+  display: flex; justify-content: center; align-items: center;
+  padding: 0 14px 7px 17px;
+  font-size: 10px; color: #9ab0cc;
+}
+.fx-meta-marker { text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-meta-row .mk       { font-weight: 700; color: var(--marker); letter-spacing: 0.3px; }
+.fx-meta-row .mk.highlight { color: var(--gold); font-weight: 700; }
+
+.board-card.dimmed      { opacity: 0.35; filter: saturate(0.3); }
+.board-card.highlighted { border-color: rgba(245,197,24,0.4); box-shadow: 0 0 0 1px rgba(245,197,24,0.18), 0 4px 16px rgba(0,0,0,0.25); }
+
+/* ── MOBILE TAB BAR ── */
+.mob-tabs { display: none; flex-shrink: 0; background: var(--panel2); border-bottom: 1px solid var(--border); }
+.mob-tab { flex: 1; padding: 10px 4px; text-align: center; font-family: "Barlow Condensed", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; -webkit-tap-highlight-color: transparent; }
+.mob-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+@media (max-width: 700px) {
+  html, body { overflow: hidden; touch-action: manipulation; }
+  .header { padding: 8px 12px; }
+  .title  { font-size: 14px; letter-spacing: 0.5px; gap: 7px; }
+  .brand-mark { width: 22px; height: 22px; font-size: 11px; }
+  #clock, .live, .sync-status { display: none; }
+  .header-right { gap: 6px; }
+  .header-week  { font-size: 12px; padding: 2px 6px; }
+  .strip { grid-template-columns: repeat(3, 1fr); padding: 6px 10px; gap: 6px; }
+  .stat { padding: 7px 5px; gap: 4px; }
+  .stat-icon { font-size: 10px; }
+  .stat-label { font-size: 7.5px; }
+  .stat-single .v { font-size: 16px; }
+  .stat-sub { font-size: 8px; }
+  .stat-crown { font-size: 12px; }
+  .top3-row { font-size: 9.5px; }
+  #s-leader-wrap { font-size: 16px; }
+  .mob-tabs { display: flex; }
+  .content { display: flex; flex-direction: column; grid-template-columns: none; }
+  .table-panel, .boards-panel { flex: 1; width: 100%; border-right: none; min-height: 0; }
+  .mob-hidden { display: none !important; }
+  .scroll-controls { display: none; }
+  th, td { padding: 5px 3px; font-size: 11px; }
+  th     { font-size: 9.5px; }
+  .col-diff, .col-best, .col-hico, .col-qkst, .col-form { display: none; }
+  .boards-scroll { padding: 8px; }
+  #boardsScroll { padding-bottom: 72px; }
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 7mm; }
+  html, body { overflow: visible !important; background: #05070c !important; color: #f5f6fa !important; height: auto !important; width: 100% !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  .layout { height: auto !important; display: block !important; }
+  .header, .strip, .boards-panel, .mob-tabs, .panel-header-actions, .scroll-controls, .filter-banner, .boards-sub-header { display: none !important; }
+  .content      { display: block !important; width: 100% !important; }
+  .table-panel  { border: none !important; overflow: visible !important; height: auto !important; width: 100% !important; display: block !important; }
+  .panel-header { background: #12141a !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; padding: 3px 8px !important; color: #8b93a7 !important; font-size: 9px !important; }
+  .table-scroll { overflow: visible !important; height: auto !important; }
+  table { width: 100% !important; font-size: 8.5px !important; page-break-inside: avoid; table-layout: fixed; }
+  th, td { padding: 3px !important; font-size: 8.5px !important; }
+  th { background: #1a1d26 !important; color: #8b93a7 !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; font-size: 7.5px !important; }
+  tbody tr { border-bottom: 1px solid rgba(255,255,255,0.05) !important; }
+  tbody tr.top10 { background: #181c28 !important; -webkit-print-color-adjust: exact !important; }
+  .col-diff, .col-best, .col-hico, .col-qkst, .col-form { display: table-cell !important; }
+  .pts    { color: #fff !important; background: #e11d48 !important; font-size: 9px !important; -webkit-print-color-adjust: exact !important; }
+  .cavg   { color: #a3e635 !important; }
+  .chico  { color: #fb923c !important; }
+  .cql    { color: #38bdf8 !important; }
+  .c180   { color: #f5c518 !important; }
+  .pos-ld { color: #22c55e !important; }
+  .neg-ld { color: #e11d48 !important; }
+  .m1 { background: #f5c518 !important; color: #1a1000 !important; -webkit-print-color-adjust: exact !important; }
+  .m2 { background: #a8b2bd !important; color: #111    !important; -webkit-print-color-adjust: exact !important; }
+  .m3 { background: #cd7f32 !important; color: #fff    !important; -webkit-print-color-adjust: exact !important; }
+  .mN { color: #8b93a7 !important; }
+  .fw { background: #22c55e !important; -webkit-print-color-adjust: exact !important; }
+  .fl { background: #e11d48 !important; -webkit-print-color-adjust: exact !important; }
+  th.sep-col, td.sep-col { background: rgba(255,255,255,0.04) !important; -webkit-print-color-adjust: exact !important; }
+  tbody tr.divider-row td div { border-top: 2px dashed rgba(225,29,72,0.4) !important; }
+  .table-panel::before { content: "Murrayfield Wanderers  ·  Darts League  ·  League Table"; display: block; font-family: "Barlow Condensed", sans-serif; font-size: 15px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #f3f4f6 !important; padding: 0 0 5px 0; border-bottom: 2px solid #e11d48; margin-bottom: 5px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  a[href]::after { content: "" !important; display: none !important; }
+}
+
+/* ── BOOT SPLASH ── plays once on first paint, see the JS "Boot" section
+   for the dismiss logic (waits for real data, not just a fixed timer). */
+.boot-splash {
+  position: fixed; inset: 0; z-index: 9999; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  transition: opacity 0.6s ease;
+}
+.boot-splash.hide { opacity: 0; pointer-events: none; }
+.boot-badge-wrap { position: relative; width: 150px; opacity: 0; animation: bootBadgeIn 0.7s cubic-bezier(.34,1.56,.64,1) 0.15s forwards; }
+.boot-shine {
+  position: absolute; top: -20%; left: -60%; width: 40%; height: 140%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+  transform: translateX(-120%) rotate(18deg); opacity: 0;
+  animation: bootShine 0.8s ease 0.9s forwards;
+}
+.boot-title { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 24px; letter-spacing: 1px; color: #fff; opacity: 0; text-align: center; animation: bootTitleIn 0.5s ease 0.6s forwards; }
+.boot-sub { font-size: 12px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; opacity: 0; animation: bootTitleIn 0.5s ease 0.8s forwards; }
+@keyframes bootBadgeIn { 0% { transform: scale(0) rotate(-18deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+@keyframes bootTitleIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes bootShine { 0% { transform: translateX(-120%) rotate(18deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(220%) rotate(18deg); opacity: 0; } }
+
+/* ── LEADER CHANGE CELEBRATION ── fires only when the #1 spot actually
+   changes hands between polls (see __prevLeaderName in render()), never
+   on a routine 5s refresh where the leader is unchanged. Sept 2026,
+   approved via the leader_change_sim.html preview. */
+.leader-ring {
+  position: absolute; left: 50%; top: 50%; width: 10px; height: 10px;
+  border-radius: 50%; border: 2px solid var(--gold); transform: translate(-50%,-50%) scale(1); opacity: 0;
+  pointer-events: none;
+}
+.leader-ring.go { animation: ringBurst 0.8s ease-out; }
+@keyframes ringBurst {
+  0%   { opacity: 0.9; transform: translate(-50%,-50%) scale(1); }
+  100% { opacity: 0;   transform: translate(-50%,-50%) scale(14); }
+}
+.leader-tile.flash { animation: tileFlash 1s ease; }
+@keyframes tileFlash {
+  0%, 100% { box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
+  35% { box-shadow: 0 3px 10px rgba(0,0,0,0.25), 0 0 0 1px rgba(240,180,41,0.5), 0 0 26px rgba(240,180,41,0.55); }
+}
+.stat-crown.pop { animation: crownPop 0.9s cubic-bezier(.34,1.56,.64,1); }
+@keyframes crownPop {
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(1.55) rotate(-14deg); }
+  55%  { transform: scale(1.15) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+#s-leader-wrap .lw-name { display: inline-flex; align-items: center; gap: 4px; }
+.lw-out { animation: lwOut 0.38s ease forwards; }
+.lw-in  { animation: lwIn  0.42s cubic-bezier(.2,.9,.3,1.3) 0.36s both; }
+@keyframes lwOut { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-130%); opacity: 0; } }
+@keyframes lwIn  { 0% { transform: translateY(130%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+#confettiLayer { position: absolute; inset: 0; z-index: 40; overflow: visible; pointer-events: none; }
+.confetti-piece { position: absolute; width: 6px; height: 6px; border-radius: 1px; pointer-events: none; }
+.leader-toast {
+  position: absolute; left: 50%; top: 46px; z-index: 30;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1px;
+  color: #241800; background: linear-gradient(135deg,#ffe27a,#f0b429);
+  padding: 6px 16px; border-radius: 20px;
+  box-shadow: 0 8px 22px rgba(240,180,41,0.45), 0 0 0 1px rgba(0,0,0,0.35);
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  transform: translate(-50%, -18px); opacity: 0;
+}
+.leader-toast.show { animation: toastInOut 2.6s ease forwards; }
+@keyframes toastInOut {
+  0%   { transform: translate(-50%, -18px); opacity: 0; }
+  12%  { transform: translate(-50%, 0);     opacity: 1; }
+  82%  { transform: translate(-50%, 0);     opacity: 1; }
+  100% { transform: translate(-50%, -18px); opacity: 0; }
+}
+tbody tr.swap-glow { background: linear-gradient(90deg, rgba(245,197,24,0.16), rgba(245,197,24,0.02)) !important; transition: background 1.1s ease; }
+.medal-swap { display: inline-block; animation: medalSwap 0.4s ease; }
+@keyframes medalSwap { 0% { transform: scale(0.5) rotate(-30deg); opacity: 0.4; } 55% { transform: scale(1.22) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="tip" id="globalTip"></div>
+
+<div class="layout">
+
+  <div class="boot-splash" id="bootSplash">
+    <div class="boot-badge-wrap">
+      <svg viewBox="0 0 200 230" style="width:100%;display:block;">
+        <defs><clipPath id="bootBadgeClip"><ellipse cx="100" cy="95" rx="92" ry="68"/></clipPath></defs>
+        <ellipse cx="100" cy="95" rx="96" ry="72" fill="#050608"/>
+        <ellipse cx="100" cy="95" rx="92" ry="68" fill="#1c2d7a"/>
+        <g clip-path="url(#bootBadgeClip)">
+          <line x1="-10" y1="0" x2="210" y2="190" stroke="#f5f6fa" stroke-width="28"/>
+          <line x1="210" y1="0" x2="-10" y2="190" stroke="#f5f6fa" stroke-width="28"/>
+        </g>
+        <ellipse cx="100" cy="95" rx="92" ry="68" fill="none" stroke="#050608" stroke-width="4"/>
+        <rect x="64" y="54" width="72" height="80" rx="6" fill="#0b0d12" stroke="#f5f6fa" stroke-width="3"/>
+        <polygon points="72,128 72,96 80,96 80,88 88,88 88,96 96,96 96,78 104,78 104,96 112,96 112,88 120,88 120,96 128,96 128,128" fill="#e0264f"/>
+        <polygon points="80,88 80,80 88,84" fill="#f0b429"/>
+        <polygon points="96,78 96,68 106,72.5" fill="#f0b429"/>
+        <polygon points="112,88 112,80 120,84" fill="#f0b429"/>
+        <rect x="94" y="112" width="12" height="16" fill="#0b0d12"/>
+        <circle cx="124" cy="118" r="13" fill="#e0264f" stroke="#0b0d12" stroke-width="2"/>
+        <circle cx="124" cy="118" r="8.5" fill="#f5f6fa"/>
+        <circle cx="124" cy="118" r="4" fill="#e0264f"/>
+        <rect x="30" y="150" width="140" height="30" rx="5" fill="#f0b429" stroke="#050608" stroke-width="3"/>
+        <text x="100" y="171" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="900" font-size="20" letter-spacing="4" fill="#0b0d12">MWDL</text>
+      </svg>
+      <div class="boot-shine"></div>
+    </div>
+    <div class="boot-title">MURRAYFIELD WANDERERS</div>
+    <div class="boot-sub">Darts League</div>
+  </div>
+
+  <div class="header">
+    <div class="title"><span class="brand-mark"><svg viewBox="0 0 24 24" style="width:16px;height:16px;"><circle cx="12" cy="12" r="11" fill="#1c2d7a" stroke="#f0b429" stroke-width="1.6"/><circle cx="12" cy="12" r="7" fill="#e0264f"/><circle cx="12" cy="12" r="4.4" fill="#f5f6fa"/><circle cx="12" cy="12" r="1.8" fill="#e0264f"/></svg></span>Murrayfield Wanderers <span class="red">Darts League</span></div>
+    <div class="header-right">
+      <span class="header-week" id="header-week">Week –</span>
+      <div class="sync-status">
+        <div class="sync-dot wait" id="syncDot"></div>
+        <span id="syncTxt">Loading...</span>
+      </div>
+      <div class="live"><div class="dot"></div> LIVE</div>
+      <span id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="leader-toast" id="leaderToast">🏆 <span id="toastText">NEW LEADER</span></div>
+  <div id="confettiLayer"></div>
+
+  <div class="strip">
+    <div class="stat leader-tile" id="leaderTile" style="--acc:var(--gold); --acc-glow:var(--gold-glow)">
+      <div class="stat-head"><span class="stat-icon">👑</span><span class="stat-label">Leader</span></div>
+      <div class="stat-leader-row">
+        <span class="stat-crown" id="crownIcon">🏆</span>
+        <div id="s-leader-wrap"><span>-</span></div>
+        <div class="leader-ring" id="leaderRing"></div>
+      </div>
+    </div>
+    <div class="stat" style="--acc:var(--accent); --acc-glow:var(--accent-glow)">
+      <div class="stat-head"><span class="stat-icon">🎯</span><span class="stat-label">Most 180s</span></div>
+      <div id="s-180-wrap" class="top3-wrap"></div>
+    </div>
+    <div class="stat" style="--acc:var(--green); --acc-glow:rgba(47,191,113,0.3)">
+      <div class="stat-head"><span class="stat-icon">🏁</span><span class="stat-label">High Checkout</span></div>
+      <div id="s-hico-wrap" class="top3-wrap"></div>
+    </div>
+    <div class="stat" style="--acc:#4fb0e8; --acc-glow:rgba(79,176,232,0.3)">
+      <div class="stat-head"><span class="stat-icon">⚡</span><span class="stat-label">Quickest Leg</span></div>
+      <div id="s-ql-wrap" class="top3-wrap"></div>
+    </div>
+    <div class="stat" style="--acc:var(--gold); --acc-glow:var(--gold-glow)">
+      <div class="stat-head"><span class="stat-icon">📈</span><span class="stat-label">Highest Avg</span></div>
+      <div id="s-highavg-wrap" class="top3-wrap"></div>
+    </div>
+    <div class="stat" style="--acc:var(--muted); --acc-glow:rgba(154,161,178,0.25)">
+      <div class="stat-head"><span class="stat-icon">📅</span><span class="stat-label" id="s-games-lbl">Wk – Matches</span></div>
+      <div class="stat-single"><div class="v" id="s-games">-</div><div class="stat-sub">played</div></div>
+    </div>
+  </div>
+
+  <div class="mob-tabs" id="mobTabs">
+    <div class="mob-tab active" id="tabTable"    onclick="mobSwitch('table')">📋 Table</div>
+    <div class="mob-tab"        id="tabFixtures" onclick="mobSwitch('fixtures')">🎯 Fixtures</div>
+  </div>
+
+  <div class="content">
+
+    <div class="table-panel" id="panelTable">
+      <div class="panel-header">
+        <span>League Table</span>
+        <div class="panel-header-actions">
+          <div class="scroll-controls">
+            <button class="scroll-btn active" id="scrollToggleTable" onclick="toggleTableScroll()">⏸ Pause</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll" id="tableScroll">
+        <table id="leagueTable">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Player</th>
+              <th>P</th>
+              <th>W</th>
+              <th>L</th>
+              <th class="col-diff">+/-</th>
+              <th>Pts</th>
+              <th class="sep-col"></th>
+              <th>Avg</th>
+              <th class="col-best">Best</th>
+              <th>180s</th>
+              <th class="col-hico">Hi-Co</th>
+              <th class="col-qkst">Qkst</th>
+              <th class="col-form">Form</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+         </table>
+      </div>
+    </div>
+
+    <div class="boards-panel" id="panelFixtures">
+      <div class="panel-header">
+        <span id="boardsPanelHeader">Fixtures</span>
+        <div class="panel-header-actions">
+          <div class="scroll-controls">
+            <button class="scroll-btn active" id="scrollToggleBoards" onclick="toggleBoardsScroll()">⏸ Pause</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="boards-sub-header" id="weekNavRow">
+        <button class="week-nav-btn active" id="btnCurrentWeek" onclick="showWeek('current')">This Week</button>
+        <span class="week-nav-label" id="weekNavLabel">–</span>
+        <button class="week-nav-btn" id="btnPrevWeek" onclick="showWeek('prev')">◀ Prev</button>
+        <button class="week-nav-btn" id="btnNextWeek" onclick="showWeek('next')">Next ▶</button>
+      </div>
+
+      <div class="filter-banner" id="filterBanner">
+        <span id="filterBannerText">Showing fixtures for …</span>
+        <button class="filter-clear-btn" onclick="clearPlayerFilter()">✕ Show All</button>
+      </div>
+      <div class="boards-scroll" id="boardsScroll"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────
+let nationalities            = {};
+let flagCodes                = {};
+let activePlayer             = null;
+let currentFixtures          = [];
+let currentWeek              = 1;
+let __prevLeaderName          = null;
+let __leaderStripInitialized  = false;
+let currentSeasonName        = '';
+let currentSeasonStartWeek   = null;
+let viewWeek                 = null;
+let allWeeks                 = [];
+let isCurrentFixturesVisible = true;
+
+const NULL_PLAYER = /^(null|player\s*\d+)$/i;
+
+// ── Global Tooltip ─────────────────────────────────────────────────
+const tip = document.getElementById('globalTip');
+let tipTimer = null;
+function showTip(el, html) {
+  clearTimeout(tipTimer);
+  tip.innerHTML = html;
+  tip.classList.add('show');
+  positionTip(el);
+}
+function positionTip(el) {
+  const r = el.getBoundingClientRect();
+  const tw = tip.offsetWidth  || 160;
+  const th = tip.offsetHeight || 30;
+  let x = r.left + r.width / 2 - tw / 2;
+  let y = r.top - th - 6;
+  if (x < 4) x = 4;
+  if (x + tw > window.innerWidth - 4) x = window.innerWidth - tw - 4;
+  if (y < 4) y = r.bottom + 6;
+  tip.style.left = x + 'px';
+  tip.style.top  = y + 'px';
+}
+function hideTip() {
+  tipTimer = setTimeout(() => tip.classList.remove('show'), 80);
+}
+
+// ── Game time helper ───────────────────────────────────────────────
+function getGameTime(gameIndex) {
+  const startMinutes = 18 * 60 + 30;
+  const totalMinutes = startMinutes + gameIndex * 30;
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? 'am' : 'pm');
+}
+
+// ── Mobile tab switcher ────────────────────────────────────────────
+function mobSwitch(tab) {
+  const pT = document.getElementById('panelTable');
+  const pF = document.getElementById('panelFixtures');
+  const tT = document.getElementById('tabTable');
+  const tF = document.getElementById('tabFixtures');
+  if (tab === 'table') {
+    pT.classList.remove('mob-hidden'); pF.classList.add('mob-hidden');
+    tT.classList.add('active');        tF.classList.remove('active');
+  } else {
+    pF.classList.remove('mob-hidden'); pT.classList.add('mob-hidden');
+    tF.classList.add('active');        tT.classList.remove('active');
+  }
+}
+function initMobState() {
+  if (window.innerWidth <= 700) { document.getElementById('panelFixtures').classList.add('mob-hidden'); }
+}
+initMobState();
+window.addEventListener('resize', () => {
+  const pT = document.getElementById('panelTable');
+  const pF = document.getElementById('panelFixtures');
+  if (window.innerWidth > 700) { pT.classList.remove('mob-hidden'); pF.classList.remove('mob-hidden'); }
+  else {
+    if (document.getElementById('tabTable').classList.contains('active')) {
+      pF.classList.add('mob-hidden'); pT.classList.remove('mob-hidden');
+    } else {
+      pT.classList.add('mob-hidden'); pF.classList.remove('mob-hidden');
+    }
+  }
+});
+
+// ── Week navigation ────────────────────────────────────────────────
+function showWeek(which) {
+  const idx = allWeeks.indexOf(viewWeek);
+  if (which === 'current') { viewWeek = currentWeek; }
+  else if (which === 'prev' && idx > 0) { viewWeek = allWeeks[idx - 1]; }
+  else if (which === 'next' && idx < allWeeks.length - 1) { viewWeek = allWeeks[idx + 1]; }
+  updateWeekNav(); renderBoards(currentFixtures, viewWeek);
+}
+// Absolute week numbers (17, 18, ...) mean nothing to a viewer — everyone
+// thinks in season-relative weeks, same as the header badge.
+function seasonWeekLabel(w) {
+  if (currentSeasonStartWeek == null) return 'Week ' + w;
+  return 'Week ' + (w - currentSeasonStartWeek + 1);
+}
+function updateWeekNav() {
+  const idx = allWeeks.indexOf(viewWeek);
+  document.getElementById('weekNavLabel').textContent = seasonWeekLabel(viewWeek);
+  document.getElementById('btnCurrentWeek').classList.toggle('active', viewWeek === currentWeek);
+  document.getElementById('btnPrevWeek').style.opacity  = idx > 0 ? '1' : '0.3';
+  document.getElementById('btnNextWeek').style.opacity  = idx < allWeeks.length - 1 ? '1' : '0.3';
+  document.getElementById('btnPrevWeek').disabled = idx <= 0;
+  document.getElementById('btnNextWeek').disabled = idx >= allWeeks.length - 1;
+  document.getElementById('boardsPanelHeader').textContent = viewWeek === currentWeek ? 'This Week · Fixtures' : seasonWeekLabel(viewWeek) + ' · Results';
+}
+
+// ══════════════════════════════════════════════════════════════════
+// WEEK-ON-WEEK POSITION CALCULATOR
+// Builds a standings snapshot using only fixtures completed in weeks
+// strictly less than `beforeWeek`. Returns a map of { playerName: rank }
+// using the same tiebreaker order as the live table (pts → diff → lf).
+// ══════════════════════════════════════════════════════════════════
+// Shared standings computation: cumulative pts/diff/lf across the given
+// completed fixtures, ranked with the same tiebreaker as the live table
+// (pts -> diff -> lf), restricted to the given player list.
+function _standingsFrom(fixturesSubset, players) {
+  const stats = {};
+  players.forEach(p => { stats[_normApos(p.name)] = { pts: 0, diff: 0, lf: 0, avgSum: 0, avgCount: 0 }; });
+
+  fixturesSubset.forEach(f => {
+    if (!f.done) return;
+    const k1 = _normApos(f.p1), k2 = _normApos(f.p2);
+    if (!stats[k1] || !stats[k2]) return;
+    // Points = legs won, matching the league's real scoring (League_Table's
+    // Points column equals legs-for exactly, confirmed against live data,
+    // Sept 2026) -- not "2 for a match win", which silently ranked players
+    // by a different formula than the current-standings column right next
+    // to it and changed the computed rank for most of the league.
+    stats[k1].pts += f.s1;
+    stats[k2].pts += f.s2;
+    stats[k1].lf   += f.s1;
+    stats[k1].diff += (f.s1 - f.s2);
+    stats[k2].lf   += f.s2;
+    stats[k2].diff += (f.s2 - f.s1);
+    // Season average is the REAL second-place tiebreaker (Code.js
+    // _computeLeagueTableRows, which builds the authoritative League_Table
+    // sheet: pts -> avg -> diff -> lf). Omitting it here let ties that the
+    // real table resolves cleanly show up as unresolved/no-movement
+    // (Dale, Oct 2026 -- Tom Addison's missing up-arrow).
+    if (f.a1 > 0) { stats[k1].avgSum += f.a1; stats[k1].avgCount++; }
+    if (f.a2 > 0) { stats[k2].avgSum += f.a2; stats[k2].avgCount++; }
+  });
+
+  const avgOf = s => s.avgCount > 0 ? s.avgSum / s.avgCount : 0;
+  const sorted = players
+    .filter(p => stats[_normApos(p.name)])
+    .sort((a, b) => {
+      const sa = stats[_normApos(a.name)];
+      const sb = stats[_normApos(b.name)];
+      if (sb.pts  !== sa.pts)  return sb.pts  - sa.pts;
+      const avgA = avgOf(sa), avgB = avgOf(sb);
+      if (avgB !== avgA) return avgB - avgA;
+      if (sb.diff !== sa.diff) return sb.diff - sa.diff;
+      return sb.lf - sa.lf;
+    });
+
+  const posMap = {};
+  sorted.forEach((p, i) => { posMap[p.name] = i + 1; });
+  return posMap;
+}
+
+// Week-on-week movement source, season-aware -- driven entirely by which
+// weeks actually have completed results, never by the live week counter.
+// The counter gets bumped forward as soon as next week's fixtures are
+// generated, routinely before this week's results are fully entered, so
+// it can't be trusted to mean "the week whose results we should compare
+// against" (Dale, Sept 2026 -- reported movement arrows missing/wrong).
+//  - Normal weeks: cumulative standings through the end of the played
+//    week before the most recently played one, WITHIN THE CURRENT SEASON
+//    ONLY (a returning player's points from a previous season must never
+//    bleed into "last week's" position).
+//  - The season's actual first played week: there is no earlier played
+//    week THIS season yet, so compare against the PREVIOUS season's
+//    final standings instead -- same idea the server uses to seed
+//    week-1 ties in last season's finishing order.
+// Returns { posMap, fromPriorSeason } so the caller can label the arrow
+// tooltip correctly ("last week" vs "last season").
+function buildLastWeekPositions(allFixtures, players) {
+  const seasonFixtures = currentSeasonName
+    ? allFixtures.filter(f => f.season === currentSeasonName)
+    : allFixtures;
+
+  const playedWeeks = [...new Set(seasonFixtures.filter(f => f.done).map(f => f.week))].sort((a, b) => a - b);
+  if (!playedWeeks.length) return { posMap: {}, fromPriorSeason: false };
+
+  const latestPlayedWeek = playedWeeks[playedWeeks.length - 1];
+  const priorPlayedWeeks = playedWeeks.filter(w => w < latestPlayedWeek);
+
+  if (!priorPlayedWeeks.length) {
+    let prevSeasonName = null, prevSeasonMaxWeek = -1;
+    allFixtures.forEach(f => {
+      if (f.season && f.season !== currentSeasonName && f.week > prevSeasonMaxWeek) {
+        prevSeasonMaxWeek = f.week;
+        prevSeasonName = f.season;
+      }
+    });
+    if (!prevSeasonName) return { posMap: {}, fromPriorSeason: false };
+    const prevSeasonFixtures = allFixtures.filter(f => f.season === prevSeasonName);
+    return { posMap: _standingsFrom(prevSeasonFixtures, players), fromPriorSeason: true };
+  }
+
+  const previousPlayedWeek = priorPlayedWeeks[priorPlayedWeeks.length - 1];
+  const priorFixtures = seasonFixtures.filter(f => f.week <= previousPlayedWeek);
+  return { posMap: _standingsFrom(priorFixtures, players), fromPriorSeason: false };
+}
+
+// ════════════════════════════════════════════════════════════════
+// LEAGUE TABLE AUTO-SCROLL
+// ════════════════════════════════════════════════════════════════
+// Runs on setInterval, not requestAnimationFrame -- rAF is throttled or
+// fully paused by the browser the moment it decides a tab isn't
+// "visible", which is exactly the normal state for a TV screen driven by
+// mirroring, casting, or a secondary/extended display the OS doesn't
+// treat as focused (Sept 2026 -- root-caused after the button could say
+// "Stop Scroll" while the screen never actually moved).
+//
+// Rebuilt again (Sept 2026 -- "works intermittently") because the old
+// version only ever ran after someone pressed the button: on a TV
+// nobody's standing in front of, any reload -- the cast session
+// reconnecting, the device rebooting, the 3-min data safety-net refresh
+// swapping the table's rows out from under it -- left it silently
+// stopped with nobody there to restart it. It now starts itself, and
+// moves by real elapsed time each tick (not a fixed px-per-assumed-16ms
+// step), so a tick delayed by a data refresh or a throttled background
+// tab just covers the distance it should have instead of stalling or
+// drifting out of sync with the pause timer. Same visual speed as
+// before either way: 25px/sec. The button now only pauses/resumes it.
+const SCROLL_PX_PER_SEC = 25;   // == the old 0.4px every 16ms tick
+const SCROLL_TICK_MS    = 16;   // polling cadence, not a speed unit anymore
+const SCROLL_PAUSE_MS   = 7000;
+
+function createBounceScroller(elId) {
+  let dir = 1, running = false, lastT = null, tickTimer = null, pauseTimer = null, pos = 0;
+
+  function step() {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const now = Date.now();
+    const dt  = lastT === null ? SCROLL_TICK_MS : (now - lastT);
+    lastT = now;
+
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 1) return; // fits on screen already -- nothing to do, don't flip-loop forever
+
+    // Track position as a plain JS number and only ever WRITE it to
+    // el.scrollTop -- never read it back. At 25px/sec and a 16ms tick
+    // each step only moves ~0.4px, and el.scrollTop stores whole
+    // pixels only, so a read-modify-write (el.scrollTop += ...) gets
+    // truncated back to the same integer almost every tick and the
+    // scroller never visibly moves. This is what actually made it
+    // "work intermittently" before.
+    pos = Math.min(max, Math.max(0, pos + SCROLL_PX_PER_SEC * dir * (dt / 1000)));
+    el.scrollTop = pos;
+    const atBottom = pos >= max - 1;
+    const atTop    = pos <= 1;
+    if ((dir === 1 && atBottom) || (dir === -1 && atTop)) {
+      clearInterval(tickTimer); tickTimer = null;
+      pauseTimer = setTimeout(function() {
+        dir *= -1; lastT = null;
+        tickTimer = setInterval(step, SCROLL_TICK_MS);
+      }, SCROLL_PAUSE_MS);
+    }
+  }
+
+  function start() {
+    if (running) return;
+    running = true; dir = 1; lastT = null;
+    const el = document.getElementById(elId);
+    pos = el ? el.scrollTop : 0; // seed the accumulator from wherever it actually is, once
+    if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+    if (tickTimer)  { clearInterval(tickTimer); }
+    tickTimer = setInterval(step, SCROLL_TICK_MS);
+  }
+  function stop() {
+    running = false;
+    if (tickTimer)  { clearInterval(tickTimer); tickTimer = null; }
+    if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+  }
+  function toggle() {
+    if (running) stop(); else start();
+    return running;
+  }
+  return { start: start, stop: stop, toggle: toggle };
+}
+
+const tableScroller = createBounceScroller('tableScroll');
+function toggleTableScroll() {
+  const btn = document.getElementById('scrollToggleTable');
+  const isRunning = tableScroller.toggle();
+  if (isRunning) { btn.textContent = '⏸ Pause'; btn.classList.add('active'); }
+  else           { btn.textContent = '▶ Resume'; btn.classList.remove('active'); }
+}
+
+// ════════════════════════════════════════════════════════════════
+// FIXTURES LOOP SCROLL -- Oct 2026: on a TV the boards now scroll
+// continuously and wrap round (1>2>3>4>5>1...), see refresh() below.
+// The older behaviour (scroll down, pause, animate back up to Board 1,
+// pause, loop) remains as the fallback for phones / lists that fit.
+// (Sept 2026 -- replaces the cross-fade carousel; Dale wanted a scroll
+// down + animate back, not a slide rotation.)
+// ════════════════════════════════════════════════════════════════
+const BOARDS_SNAPBACK_MS = 900; // rough duration of the smooth scroll-to-top
+
+function createLoopScroller(elId) {
+  let running = false, waiting = false, lastT = null, tickTimer = null, pauseTimer = null, pos = 0, continuous = false;
+
+  function step() {
+    const el = document.getElementById(elId);
+    if (!el || waiting) return;
+    const now = Date.now();
+    const dt  = lastT === null ? SCROLL_TICK_MS : (now - lastT);
+    lastT = now;
+
+    if (continuous) {
+      // Endless loop: copies of the cards sit below the originals. Measure
+      // the exact distance from the first original to the first copy every
+      // tick (so a font load or data refresh can't leave it stale), scroll
+      // steadily, and when we reach the first copy step back by one list
+      // length -- identical content, so the jump is invisible.
+      const first = el.querySelector('.board-card:not(.loop-clone)');
+      const copy  = el.querySelector('.board-card.loop-clone');
+      if (!first || !copy) return;
+      const loopLen = copy.getBoundingClientRect().top - first.getBoundingClientRect().top;
+      if (loopLen <= 1) return;
+      pos += SCROLL_PX_PER_SEC * (dt / 1000);
+      if (pos >= loopLen) pos -= loopLen;
+      el.scrollTop = pos;
+      return;
+    }
+
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 1) return; // fits on screen -- nothing to loop
+    if (pos > max) pos = 0; // content changed under us (week switch/refresh) -- restart from the top rather than snapping to a stale position
+
+    pos = Math.min(max, pos + SCROLL_PX_PER_SEC * (dt / 1000));
+    el.scrollTop = pos;
+
+    if (pos >= max - 1) {
+      waiting = true;
+      pauseTimer = setTimeout(function() {
+        el.scrollTo({ top: 0, behavior: 'smooth' });
+        pauseTimer = setTimeout(function() {
+          pos = 0; lastT = null; waiting = false;
+        }, BOARDS_SNAPBACK_MS + SCROLL_PAUSE_MS);
+      }, SCROLL_PAUSE_MS);
+    }
+  }
+
+  function start() {
+    if (running) return;
+    running = true; waiting = false; lastT = null;
+    const el = document.getElementById(elId);
+    pos = el ? el.scrollTop : 0;
+    if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+    if (tickTimer)  { clearInterval(tickTimer); }
+    tickTimer = setInterval(step, SCROLL_TICK_MS);
+  }
+  function stop() {
+    running = false;
+    if (tickTimer)  { clearInterval(tickTimer); tickTimer = null; }
+    if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+  }
+  function toggle() {
+    if (running) stop(); else start();
+    return running;
+  }
+  // Called after every renderBoards(): rebuild the looping copies (or none).
+  function refresh() {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.querySelectorAll('.loop-clone').forEach(function(n) { n.remove(); });
+    continuous = false;
+    if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; }
+    waiting = false; lastT = null; pos = 0; el.scrollTop = 0;
+    if (window.innerWidth <= 700) return;                   // phones scroll by hand
+    const cards = Array.prototype.slice.call(el.querySelectorAll('.board-card'));
+    if (!cards.length) return;                              // "not released" message etc.
+    if (el.scrollHeight - el.clientHeight <= 1) return;     // already fits, no scrolling
+    const listH = cards[cards.length - 1].getBoundingClientRect().bottom - cards[0].getBoundingClientRect().top;
+    if (listH <= 1) return;
+    const copies = Math.max(1, Math.ceil(el.clientHeight / listH));
+    for (let c = 0; c < copies; c++) {
+      cards.forEach(function(card) {
+        const cl = card.cloneNode(true);
+        cl.classList.add('loop-clone');
+        cl.setAttribute('aria-hidden', 'true');
+        el.appendChild(cl);
+      });
+    }
+    continuous = true;
+  }
+  return { start, stop, toggle, refresh };
+}
+
+const boardsScroller = createLoopScroller('boardsScroll');
+function toggleBoardsScroll() {
+  const btn = document.getElementById('scrollToggleBoards');
+  const nowRunning = boardsScroller.toggle();
+  if (nowRunning) { btn.textContent = '⏸ Pause'; btn.classList.add('active'); }
+  else            { btn.textContent = '▶ Resume'; btn.classList.remove('active'); }
+}
+
+// ── Player filter ──────────────────────────────────────────────────
+function onPlayerClick(name) {
+  if (activePlayer === name) { clearPlayerFilter(); return; }
+  activePlayer = name;
+  document.getElementById('filterBannerText').textContent = 'Fixtures for: ' + name;
+  document.getElementById('filterBanner').classList.add('active');
+  document.querySelectorAll('.player-name-btn').forEach(b => b.classList.toggle('active', b.dataset.player === name));
+  if (window.innerWidth <= 700) mobSwitch('fixtures');
+  renderBoards(currentFixtures, viewWeek);
+}
+function clearPlayerFilter() {
+  activePlayer = null;
+  document.getElementById('filterBanner').classList.remove('active');
+  document.querySelectorAll('.player-name-btn').forEach(b => b.classList.remove('active'));
+  renderBoards(currentFixtures, viewWeek);
+}
+
+// ── Flags ──────────────────────────────────────────────────────────
+// Codes come from the server (Code.js: NATIONALITY_FLAG_CODES / getFlagCodes())
+// so app.html and dashboard.html always agree on which nationalities have a flag.
+// Mirrors Code.js's _normApos -- a name typed with a curly apostrophe on
+// one sheet and a straight one on another must still match up here, or the
+// flag for that one player silently disappears. Sept 2026.
+function _normApos(name) {
+  return (name || '').toString().replace(/[\u2018\u2019\u02BC\u00B4\u0060]/g, "'")
+    // Strip invisible/zero-width formatting characters that can get
+    // pasted in from other apps (messaging, contacts, etc.) with no
+    // visible sign in the sheet cell -- one of these silently broke a
+    // player's flag/nationality lookup even though their country was
+    // typed correctly and already supported (Reg Lloyd, Sept 2026).
+    .replace(/[\u200B\u200C\u200D\u200E\u200F\u2060\uFEFF]/g, '');
+}
+function getFlagHtml(name) {
+  const key = _normApos(name);
+  if (typeof nationalities === 'undefined' || !nationalities || !nationalities[key]) return '';
+  const nat = String(nationalities[key]).toLowerCase().trim();
+  if (!nat) return '';
+  if (['lgbt', 'lgbtq', 'gay', 'pride'].includes(nat)) return '<span style="font-size:16px;line-height:1;vertical-align:middle;">🏳️‍🌈</span>';
+  const code = flagCodes[key];
+  if (!code) return '';
+  return `<img src="https://flagcdn.com/16x12/${code}.png" width="18" height="12" alt="${nat}" style="vertical-align:middle;border-radius:2px;flex-shrink:0;display:inline-block;" onerror="this.style.display='none'">`;
+}
+
+// ── Clock ──────────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}, 1000);
+
+// ── Load / render ──────────────────────────────────────────────────
+function load() { window.__loadCount = (window.__loadCount || 0) + 1; google.script.run.withSuccessHandler(render).withFailureHandler(onError).getData(); }
+function onError(err) {
+  document.getElementById('syncDot').className = 'sync-dot err';
+  document.getElementById('syncTxt').textContent = 'Sync failed - retrying...';
+  // Don't leave the TV stuck behind the boot splash if the very first load fails.
+  __bootDataReady = true; tryDismissBootSplash();
+}
+
+function render(d) {
+  // First successful load only -- see the boot-splash block near the
+  // bottom of this script for why.
+  if (window.__loadCount === 1) { __bootDataReady = true; tryDismissBootSplash(); }
+  document.getElementById('syncDot').className = 'sync-dot';
+  document.getElementById('syncTxt').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  nationalities = d.nationalities || {};
+  flagCodes = d.flagCodes || {};
+  isCurrentFixturesVisible = d.showCurrentFixtures !== false;
+
+  const league = [...(d.league || [])].filter(p => p.name && !NULL_PLAYER.test(p.name.trim())).sort((a,b) => b.pts - a.pts || b.diff - a.diff || b.lf - a.lf);
+  const fixtures = (d.fixtures || []).filter(f => f.p1 && !NULL_PLAYER.test(f.p1.trim()) && f.p2 && !NULL_PLAYER.test(f.p2.trim()));
+  const week = d.week || 1;
+
+  // A change of leader is only ever celebrated when we actually had a
+  // previous leader to compare against -- never on the first load of the
+  // day (__leaderStripInitialized guards that).
+  const newLeaderName = (league.length > 0 && league[0].pts > 0) ? league[0].name : null;
+  const leaderChange = (__leaderStripInitialized && newLeaderName && __prevLeaderName && newLeaderName !== __prevLeaderName)
+    ? { from: __prevLeaderName, to: newLeaderName } : null;
+  __prevLeaderName = newLeaderName;
+  __leaderStripInitialized = true;
+  currentFixtures = fixtures; currentWeek = week;
+  currentSeasonName = d.seasonName || '';
+  // A week's own SeasonWeek isn't known until it has fixtures, so derive the
+  // season's start week from the live week/seasonWeek pair and reuse it for
+  // any week in allWeeks (prev/next navigation, the KPI strip) — same trick
+  // as the "Current" season lookup on the server.
+  currentSeasonStartWeek = d.seasonName ? (week - (d.seasonWeek || week) + 1) : null;
+
+  const weekSet = new Set(fixtures.filter(f => !d.seasonName || f.season === d.seasonName).map(f => f.week)); weekSet.add(week);
+  allWeeks = [...weekSet].sort((a,b) => a - b);
+  if (viewWeek === null || !allWeeks.includes(viewWeek)) { viewWeek = week; }
+
+  document.getElementById('header-week').textContent = d.seasonName ? (d.seasonName + ' \u00b7 Week ' + d.seasonWeek) : ('Week ' + week);
+  renderStrip(league, fixtures, week, d.weekDone || 0, d.weekTotal || 0, d.seasonWeek, leaderChange);
+  renderTable(league, fixtures, week, leaderChange);
+  // Start the table auto-scroller only once real rows exist -- starting it
+  // at script-parse time (before this first render) let it measure a near-
+  // empty table as already at the bottom and fall into a false 7s pause
+  // before any real scrolling began (Sept 2026, caught in testing).
+  if (window.__loadCount === 1) { tableScroller.start(); }
+  updateWeekNav();
+  renderBoards(fixtures, viewWeek);
+  if (window.__loadCount === 1) { boardsScroller.start(); }
+}
+
+// ── KPI Strip ──────────────────────────────────────────────────────
+// Small helper: renders up to 3 ranked rows (name + value) into a
+// .top3-wrap tile. valFn returns the raw number to sort/display,
+// fmt formats it for display, better picks the sort direction
+// ('desc' for most stats, 'asc' for quickest leg).
+function renderTop3(elId, list, valFn, fmt, better) {
+  const el = document.getElementById(elId);
+  const valid = list.filter(p => valFn(p) > 0);
+  valid.sort((a, b) => better === 'asc' ? valFn(a) - valFn(b) : valFn(b) - valFn(a));
+  const top3 = valid.slice(0, 3);
+  // Medal glyphs read better on the TV strip than bare rank digits --
+  // the "Refined" KPI tile mockup Dale picked. Sept 2026.
+  const medals = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
+  if (top3.length > 0) {
+    el.innerHTML = top3.map((p, i) =>
+      '<div class="top3-row"><span class="top3-rank">' + medals[i] + '</span>' +
+      '<span class="top3-name">' + escHtml(p.name) + '</span>' +
+      '<span class="top3-val">' + fmt(valFn(p)) + '</span></div>'
+    ).join('');
+  } else { el.innerHTML = '<span style="color:var(--muted)">-</span>'; }
+}
+
+function renderStrip(league, fixtures, week, weekDone, weekTotal, seasonWeek, leaderChange) {
+  const wrap = document.getElementById('s-leader-wrap');
+  if (league.length > 0 && league[0].pts > 0) {
+    if (leaderChange) {
+      celebrateLeaderChange(league[0].name);
+    } else {
+      wrap.innerHTML = '<span style="color:#ffffff">' + escHtml(league[0].name) + '</span>' + getFlagHtml(league[0].name);
+    }
+  } else { wrap.innerHTML = '<span style="color:var(--muted)">-</span>'; }
+
+  renderTop3('s-180-wrap',     league, p => p.s180,         v => String(v),            'desc');
+  renderTop3('s-hico-wrap',    league, p => p.highCheckout, v => String(v),            'desc');
+  renderTop3('s-ql-wrap',      league, p => p.quickestLeg,  v => String(v),            'asc');
+  renderTop3('s-highavg-wrap', league, p => p.highAvg,      v => Number(v).toFixed(1), 'desc');
+
+  document.getElementById('s-games').textContent = weekTotal > 0 ? weekDone + '/' + weekTotal : '-';
+  document.getElementById('s-games-lbl').textContent = 'Wk ' + (seasonWeek || week) + ' Matches';
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Leader-change celebration ─────────────────────────────────────
+const CONFETTI_COLORS = ['#f0b429', '#e0264f', '#1c2d7a', '#f5f6fa'];
+
+function celebrateLeaderChange(newName) {
+  const wrap = document.getElementById('s-leader-wrap');
+  const old = wrap.querySelector('.lw-name');
+  if (old) { old.className = 'lw-name lw-out'; } else { wrap.innerHTML = ''; }
+  const inc = document.createElement('span');
+  inc.className = 'lw-name lw-in';
+  inc.innerHTML = '<span style="color:#fff">' + escHtml(newName) + '</span>' + getFlagHtml(newName);
+  wrap.appendChild(inc);
+  setTimeout(() => { wrap.innerHTML = ''; wrap.appendChild(inc); inc.className = 'lw-name'; }, 820);
+
+  const crown = document.getElementById('crownIcon');
+  crown.classList.remove('pop'); void crown.offsetWidth; crown.classList.add('pop');
+  const ring = document.getElementById('leaderRing');
+  ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go');
+  const tile = document.getElementById('leaderTile');
+  tile.classList.remove('flash'); void tile.offsetWidth; tile.classList.add('flash');
+  burstConfetti(tile);
+
+  const toast = document.getElementById('leaderToast');
+  document.getElementById('toastText').textContent = newName.toUpperCase() + ' TAKES THE LEAD';
+  toast.classList.remove('show'); void toast.offsetWidth; toast.classList.add('show');
+}
+
+function burstConfetti(tile) {
+  const layer = document.getElementById('confettiLayer');
+  const frame = document.querySelector('.layout');
+  if (!layer || !frame) return;
+  const tileRect = tile.getBoundingClientRect();
+  const frameRect = frame.getBoundingClientRect();
+  const originX = tileRect.left - frameRect.left + tileRect.width / 2;
+  const originY = tileRect.top - frameRect.top + tileRect.height / 2;
+  for (let i = 0; i < 22; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti-piece';
+    piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    piece.style.left = originX + 'px';
+    piece.style.top = originY + 'px';
+    const angle = (Math.PI * 2 * i) / 22 + (Math.random() * 0.4 - 0.2);
+    const dist = 55 + Math.random() * 75;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist * 0.6 - 14;
+    const rot = Math.random() * 720 - 360;
+    piece.animate([
+      { transform: 'translate(-50%,-50%) translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: 'translate(-50%,-50%) translate(' + dx + 'px,' + (dy + 95) + 'px) rotate(' + rot + 'deg)', opacity: 0 }
+    ], { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.25,.65,.4,1)' });
+    layer.appendChild(piece);
+    setTimeout(() => piece.remove(), 1400);
+  }
+}
+
+function findRowByName(tbodyEl, name) {
+  return Array.from(tbodyEl.querySelectorAll('tr[data-name]')).find(tr => tr.dataset.name === name) || null;
+}
+
+// ── League Table ───────────────────────────────────────────────────
+function renderTable(league, fixtures, week, leaderChange) {
+  // Capture pre-reorder rects for the two rows swapping places, so the
+  // move can FLIP-animate instead of silently jumping. Only ever the two
+  // rows named in leaderChange -- ordinary reorders elsewhere are untouched.
+  let __beforeRects = null;
+  if (leaderChange) {
+    const tbodyPre = document.getElementById('tableBody');
+    const fromPre = findRowByName(tbodyPre, leaderChange.from);
+    const toPre   = findRowByName(tbodyPre, leaderChange.to);
+    if (fromPre && toPre) {
+      __beforeRects = { from: fromPre.getBoundingClientRect(), to: toPre.getBoundingClientRect() };
+    }
+  }
+
+  // ── Build last-week position map ────────────────────────────────
+  // Uses only completed fixtures from weeks < currentWeek, scoped to the
+  // current season (or last season's final standings on that season's
+  // week 1) so the arrows show true movement, never cross-season noise.
+  const lastWeekInfo   = buildLastWeekPositions(fixtures, league);
+  const lastWeekPos    = lastWeekInfo.posMap;
+  const lastWeekLabel  = lastWeekInfo.fromPriorSeason ? 'last season' : 'last week';
+
+  // ── Build form detail from completed fixtures, current season only ──
+  // (falls back to unfiltered if seasonName isn't known yet, same guard
+  // used for the week-nav set above)
+  const formDetails = {};
+
+  [...fixtures].filter(f => f.done && (!currentSeasonName || f.season === currentSeasonName)).sort((a,b) => a.week - b.week).forEach(f => {
+    const p1won = f.s1 > f.s2;
+
+    if (!formDetails[f.p1]) formDetails[f.p1] = [];
+    formDetails[f.p1].push(p1won
+      ? { result: 'W', score: f.s1 + '–' + f.s2, opponent: f.p2, avg: f.a1 }
+      : { result: 'L', score: f.s1 + '–' + f.s2, opponent: f.p2, avg: f.a1 });
+
+    if (!formDetails[f.p2]) formDetails[f.p2] = [];
+    formDetails[f.p2].push(!p1won
+      ? { result: 'W', score: f.s2 + '–' + f.s1, opponent: f.p1, avg: f.a2 }
+      : { result: 'L', score: f.s2 + '–' + f.s1, opponent: f.p1, avg: f.a2 });
+  });
+
+  // Trim form to last 5
+  Object.keys(formDetails).forEach(k => {
+    if (formDetails[k].length > 5) formDetails[k] = formDetails[k].slice(-5);
+  });
+
+  // ── Render rows ─────────────────────────────────────────────────
+  let html = '';
+  league.forEach((p, i) => {
+    const pos = i + 1;
+    if (i === 10) html += '<tr class="divider-row"><td colspan="14"><div></div></td></tr>';
+
+    // Week-on-week arrow: compare current position against last week's
+    // snapshot (or last season's final position, on that season's week 1).
+    // Always renders a fixed-width .mv slot -- even when empty -- so the
+    // position number lands in the same spot on every row regardless of
+    // whether this particular row has an arrow.
+    let arrow = '<span class="mv"></span>';
+    if (lastWeekPos[p.name] != null) {
+      const prevPos = lastWeekPos[p.name];
+      const diff    = prevPos - pos; // positive = climbed, negative = dropped
+      if (diff > 0) {
+        arrow = '<span class="mv up" title="Up ' + diff + ' from ' + lastWeekLabel + '">▲ ' + diff + '</span>';
+      } else if (diff < 0) {
+        arrow = '<span class="mv down" title="Down ' + Math.abs(diff) + ' from ' + lastWeekLabel + '">▼ ' + Math.abs(diff) + '</span>';
+      } else {
+        arrow = '<span class="mv" style="color:var(--muted);font-size:9px;" title="Same position as ' + lastWeekLabel + '">–</span>';
+      }
+    }
+
+    const rowCls  = pos <= 10 ? 'top10' : '';
+    const posHtml = pos===1 ? '<span class="medal m1">1</span>' : pos===2 ? '<span class="medal m2">2</span>' : pos===3 ? '<span class="medal m3">3</span>' : '<span class="mN">' + pos + '</span>';
+    const ld      = p.lf - p.la;
+    const ldHtml  = ld > 0 ? '<span class="pos-ld">+' + ld + '</span>' : ld < 0 ? '<span class="neg-ld">' + ld + '</span>' : '0';
+    const avgH    = p.avg     > 0 ? '<span class="cavg">' + Number(p.avg).toFixed(1) + '</span>' : '<span style="color:var(--muted)">-</span>';
+    const hiH     = p.highAvg > 0 ? '<span class="cavg" style="opacity:.7">' + Number(p.highAvg).toFixed(1) + '</span>' : '<span style="color:var(--muted)">-</span>';
+    const s180H   = p.s180         > 0 ? '<span class="c180">'  + p.s180         + '</span>' : '<span style="color:var(--muted)">-</span>';
+    const hicoH   = p.highCheckout > 0 ? '<span class="chico">' + p.highCheckout + '</span>' : '<span style="color:var(--muted)">-</span>';
+    const qlH     = p.quickestLeg  > 0 ? '<span class="cql">'   + p.quickestLeg  + '</span>' : '<span style="color:var(--muted)">-</span>';
+
+    const formArr = (formDetails[p.name] || []);
+    const dotsHtml = '<span class="form-dots">' +
+      formArr.map(r => {
+        const tipText = (r.result === 'W' ? '✓ ' : '✗ ') + r.score + ' vs ' + r.opponent + (r.avg > 0 ? ' (Avg: ' + r.avg.toFixed(1) + ')' : '');
+        return '<span class="fdot-wrap">' +
+          '<span class="fdot f' + r.result.toLowerCase() + '" ' +
+          'data-tip="' + escHtml(tipText) + '" ' +
+          'onmouseenter="showTip(this, this.dataset.tip)" onmouseleave="hideTip()"></span></span>';
+      }).join('') +
+      '</span>';
+
+    const wHtml = p.won;
+    const lHtml = p.lost;
+
+    const flag   = getFlagHtml(p.name);
+    const safe   = escHtml(p.name);
+    const safeSQ = p.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+    html += '<tr class="' + rowCls + '" data-name="' + safe + '">' +
+      '<td><div style="display:flex;align-items:center;justify-content:center;gap:4px;"><span class="medal-slot">' + posHtml + '</span>' + arrow + '</div></td>' +
+      '<td><div class="player-cell"><span class="player-name-btn" data-player="' + safe + '" onclick="onPlayerClick(\'' + safeSQ + '\')">' + escHtml(p.name) + '</span>' + flag + '</div></td>' +
+      '<td>' + p.played + '</td><td>' + wHtml + '</td><td>' + lHtml + '</td>' +
+      '<td class="col-diff">' + ldHtml + '</td>' +
+      '<td><span class="pts">' + p.pts + '</span></td><td class="sep-col"></td>' +
+      '<td>' + avgH + '</td><td class="col-best">' + hiH + '</td><td>' + s180H + '</td>' +
+      '<td class="col-hico">' + hicoH + '</td><td class="col-qkst">' + qlH + '</td><td class="col-form">' + dotsHtml + '</td>' +
+    '</tr>';
+  });
+
+  document.getElementById('tableBody').innerHTML = html || '<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:40px">No data yet</td></tr>';
+
+  if (leaderChange && __beforeRects) {
+    const tbodyPost = document.getElementById('tableBody');
+    [['from', findRowByName(tbodyPost, leaderChange.from)], ['to', findRowByName(tbodyPost, leaderChange.to)]].forEach(([key, el]) => {
+      if (!el) return;
+      const before = __beforeRects[key];
+      const after = el.getBoundingClientRect();
+      const dy = before.top - after.top;
+      if (Math.abs(dy) > 1) {
+        el.style.transition = 'none';
+        el.style.transform = 'translateY(' + dy + 'px)';
+        el.classList.add('swap-glow');
+        const slot = el.querySelector('.medal-slot');
+        if (slot) { slot.classList.remove('medal-swap'); void slot.offsetWidth; slot.classList.add('medal-swap'); }
+        requestAnimationFrame(() => {
+          el.style.transition = 'transform 0.65s cubic-bezier(.4,0,.2,1)';
+          el.style.transform = '';
+        });
+        setTimeout(() => el.classList.remove('swap-glow'), 1300);
+      }
+    });
+  }
+}
+
+// ── Boards ─────────────────────────────────────────────────────────
+const BH = ['bh-1','bh-2','bh-3','bh-4','bh-5','bh-6','bh-7','bh-8'];
+
+function renderBoards(fixtures, week) {
+  const container = document.getElementById('boardsScroll');
+  container.innerHTML = '';
+
+  function showNotReleasedMessage() {
+    container.innerHTML = '<div style="color:var(--gold);padding:40px 20px;font-size:16px;text-align:center;font-weight:700;letter-spacing:0.5px;font-family:\'Barlow Condensed\', sans-serif;text-transform:uppercase;">Fixtures for ' + seasonWeekLabel(week) + ' have not been released yet.</div>';
+  }
+
+  if (week === currentWeek && !isCurrentFixturesVisible) { showNotReleasedMessage(); return; }
+
+  const src = fixtures.filter(f => f.week === week);
+  const boards = {};
+  src.forEach(f => { if (!boards[f.board]) boards[f.board]=[]; boards[f.board].push(f); });
+
+  let keys = Object.keys(boards).map(Number).sort((a,b) => a - b);
+  if (activePlayer) {
+    keys = [...keys].sort((a, b) => {
+      const ar = boards[a] && boards[a].some(m=>m.p1===activePlayer||m.p2===activePlayer||m.marker===activePlayer);
+      const br = boards[b] && boards[b].some(m=>m.p1===activePlayer||m.p2===activePlayer||m.marker===activePlayer);
+      if (ar&&!br) return -1; if (br&&!ar) return 1; return 0;
+    });
+  }
+
+  if (!keys.length) { showNotReleasedMessage(); return; }
+
+  keys.forEach(bk => {
+    const matches = boards[bk];
+    if (!matches) return;
+
+    let nextGameIdx = -1;
+    matches.forEach((m, idx) => { if (!m.done && nextGameIdx === -1) nextGameIdx = idx; });
+
+    const colorIdx = (Number(bk)-1) % BH.length;
+    const hdrCls   = BH[colorIdx];
+    const relevant = activePlayer && matches.some(m=>m.p1===activePlayer||m.p2===activePlayer||m.marker===activePlayer);
+    let   cardCls  = activePlayer ? (relevant?'board-card highlighted':'board-card dimmed') : 'board-card';
+
+    let mHtml = '';
+    matches.forEach((m, gameIdx) => {
+      const p1w = m.done && m.s1 > m.s2;
+      const p2w = m.done && m.s2 > m.s1;
+      const p1A = activePlayer && m.p1 === activePlayer;
+      const p2A = activePlayer && m.p2 === activePlayer;
+      const mkA = activePlayer && m.marker === activePlayer;
+
+      const p1C = ['pname',       p1w?'winner':'', p1A?'highlight':''].filter(Boolean).join(' ');
+      const p2C = ['pname right', p2w?'winner':'', p2A?'highlight':''].filter(Boolean).join(' ');
+
+      const scoreH = m.done ? '<div class="fx-score">' + m.s1 + ' – ' + m.s2 + '</div>' : '<div class="fx-score pending">vs</div>';
+
+      let avgH = '';
+      if (m.done && (m.a1 > 0 || m.a2 > 0)) {
+        const a1s = m.a1 > 0 ? '<span class="av">'   + m.a1.toFixed(1) + '</span>' : '<span>–</span>';
+        const a2s = m.a2 > 0 ? '<span class="av-r">' + m.a2.toFixed(1) + '</span>' : '<span class="av-r" style="color:var(--muted)">–</span>';
+        avgH = '<div class="fx-avg-row"><div>' + a1s + '</div><span class="av-mid">avg</span><div style="text-align:right;">' + a2s + '</div></div>';
+      }
+
+      const isNextGame = (!m.done && gameIdx === nextGameIdx);
+      const matchBlockCls = isNextGame ? 'match-block next-game' : 'match-block';
+
+      // Game-start times are no longer shown on the board (getGameTime()
+      // is unchanged and still drives the fixture-generation timing math
+      // internally). The marker now sits alone, centered, in this row.
+      let markerH = '<span></span>';
+      if (m.marker) {
+        const mkCls = mkA ? 'mk highlight' : 'mk';
+        markerH = '<span class="fx-meta-marker">Marker: <span class="' + mkCls + '">' + escHtml(m.marker) + '</span></span>';
+      }
+      const metaH = '<div class="fx-meta-row">' + markerH + '</div>';
+
+      mHtml += '<div class="' + matchBlockCls + '">' +
+        '<div class="fx-row"><div class="' + p1C + '">' + escHtml(m.p1) + '</div>' + scoreH + '<div class="' + p2C + '">' + escHtml(m.p2) + '</div></div>' +
+        avgH + metaH +
+      '</div>';
+    });
+
+    const card = document.createElement('div');
+    card.className = cardCls;
+    card.dataset.board = bk;
+    card.innerHTML =
+      '<div class="board-card-header ' + hdrCls + '">' +
+        '<span>Board ' + bk + '</span>' +
+      '</div>' + mHtml;
+
+    container.appendChild(card);
+  });
+  if (typeof boardsScroller !== 'undefined') boardsScroller.refresh();
+}
+
+// ── Boot ────────────────────────────────────────────────────────────
+// Apps Script has no server push, so instead of blindly re-fetching and
+// re-rendering the whole board every 30s (disruptive — it happens whether
+// or not anything changed), poll a cheap "did the data change" signal
+// often and only do the full reload when a score has actually been saved.
+var lastDataVersion = null;
+function pollDataVersion() {
+  google.script.run.withSuccessHandler(function(v) {
+    if (lastDataVersion === null) { lastDataVersion = v; return; }
+    if (v !== lastDataVersion) { lastDataVersion = v; load(); }
+  }).withFailureHandler(function(){}).getDataVersion();
+}
+// Boot splash dismiss logic: needs both the entrance animation to have
+// had time to play (so it's never cut off mid-flight) and real data to
+// have arrived -- whichever finishes last. 8s hard fallback covers a
+// slow or failed first load so the TV never gets stuck on the splash.
+var __bootDataReady = false;
+var __bootMinTimeElapsed = false;
+var __bootSplashDismissed = false;
+function tryDismissBootSplash() {
+  if (__bootSplashDismissed || !__bootDataReady || !__bootMinTimeElapsed) return;
+  __bootSplashDismissed = true;
+  var el = document.getElementById('bootSplash');
+  if (!el) return;
+  el.classList.add('hide');
+  setTimeout(function() { el.remove(); }, 700);
+}
+setTimeout(function() { __bootMinTimeElapsed = true; tryDismissBootSplash(); }, 1800);
+setTimeout(function() { __bootDataReady = true; tryDismissBootSplash(); }, 8000);
+
+load();
+setInterval(pollDataVersion, 5000);
+// Safety net in case a change signal is ever missed (e.g. cache eviction).
+setInterval(load, 180000);
+</script>
+</body>
+</html>
