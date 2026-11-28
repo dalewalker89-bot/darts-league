@@ -3,7 +3,7 @@
  * (so a new deploy shows up on the next open). config.js is network-first so a
  * changed server address is never stuck behind a stale copy. Server calls (POST)
  * are never touched. Bump VERSION on every deploy that changes files. */
-const VERSION = 'darts-v2';
+const VERSION = 'darts-v3';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const SHELL = [

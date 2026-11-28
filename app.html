@@ -44,7 +44,7 @@ html, body {
 .hdr {
   background: #0e1015; border-bottom: 1px solid var(--border-strong);
   box-shadow: 0 1px 0 rgba(225,29,72,0.5);
-  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 12px calc(16px + env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 60; gap: 10px;
 }
 .hdr-title { font-family: 'Barlow Condensed', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.2px; text-transform: uppercase; line-height: 1.2; }
@@ -142,7 +142,7 @@ html, body {
      visible-by-default, so there's no flash of the nav on first paint
      before boot() finishes its first showScreen() call (Dale, Oct 2026:
      "the bottom bar appearing before on the login screen"). */
-  display: none; z-index: 60; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+  display: none; z-index: 60; padding-bottom: calc(min(env(safe-area-inset-bottom, 0px), 34px) + 6px);
 }
 .bottomnav.visible { display: flex; }
 .navbtn { flex: 1; text-align: center; padding: 10px 4px 8px; color: var(--muted); font-size: 10.5px; font-weight: 600;
